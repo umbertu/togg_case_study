@@ -1,0 +1,46 @@
+diff --git a/device/generic/car/sdk_car_x86_64.mk b/device/generic/car/sdk_car_x86_64.mk
+--- a/device/generic/car/sdk_car_x86_64.mk
++++ b/device/generic/car/sdk_car_x86_64.mk
+@@ -56,1 +56,9 @@
+ AB_OTA_UPDATER := true
++
++PRODUCT_PACKAGES += \
++    TruXLauncher \
++    TruXBootAgent \
++    TruXVehicleMonitor
++
++PRODUCT_PACKAGES -= CarLauncher
++DEVICE_PACKAGE_OVERLAYS += device/generic/car/trux/overlay
+diff --git a/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/hardware/include/FakeVehicleHardware.h b/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/hardware/include/FakeVehicleHardware.h
+--- a/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/hardware/include/FakeVehicleHardware.h
++++ b/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/hardware/include/FakeVehicleHardware.h
+@@ -29,2 +29,3 @@
+ #include <VehiclePropertyStore.h>
++#include <VehiclePropertyProvider.h>
+ #include <aidl/android/hardware/automotive/vehicle/VehicleHwKeyInputAction.h>
+@@ -122,4 +123,5 @@
+     const std::shared_ptr<VehiclePropValuePool> mValuePool;
+     const std::shared_ptr<VehiclePropertyStore> mServerSidePropStore;
++    toggtux::vhal::VehiclePropertyProvider mTruXVehiclePropertyProvider;
+ 
+     const std::string mDefaultConfigDir;
+diff --git a/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/hardware/src/FakeVehicleHardware.cpp b/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/hardware/src/FakeVehicleHardware.cpp
+--- a/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/hardware/src/FakeVehicleHardware.cpp
++++ b/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/hardware/src/FakeVehicleHardware.cpp
+@@ -1385,1 +1385,7 @@
+-    auto updatedValue = mValuePool->obtain(value);
++    if (value.prop == static_cast<int32_t>(toggtux::vhal::kVehicleSpeedProperty)) {
++        const auto& speeds = value.value.floatValues;
++        if (speeds.size() != 1 || !mTruXVehiclePropertyProvider.setVehicleSpeed(speeds.front())) {
++            return StatusError(StatusCode::INVALID_ARG) << "invalid TruX vehicle speed";
++        }
++    }
++    auto updatedValue = mValuePool->obtain(value);
+@@ -1476,1 +1482,5 @@
+-    return readResult;
++    if (value.prop == static_cast<int32_t>(toggtux::vhal::kVehicleSpeedProperty)) {
++        readResult.value()->value.floatValues.assign(
++                1, mTruXVehiclePropertyProvider.getVehicleSpeed().speedMps);
++    }
++    return readResult;
+ }
