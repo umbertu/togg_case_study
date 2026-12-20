@@ -1,7 +1,8 @@
 diff --git a/device/generic/car/sdk_car_x86_64.mk b/device/generic/car/sdk_car_x86_64.mk
 --- a/device/generic/car/sdk_car_x86_64.mk
 +++ b/device/generic/car/sdk_car_x86_64.mk
-@@ -56,1 +56,9 @@
+@@ -55,2 +55,10 @@
+ PRODUCT_MODEL := Car on x86_64 emulator
  AB_OTA_UPDATER := true
 +
 +PRODUCT_PACKAGES += \
@@ -36,7 +37,7 @@ diff --git a/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/
 +        }
 +    }
 +    auto updatedValue = mValuePool->obtain(value);
-@@ -1476,1 +1482,5 @@
+@@ -1476,2 +1482,6 @@
 -    return readResult;
 +    if (value.prop == static_cast<int32_t>(toggtux::vhal::kVehicleSpeedProperty)) {
 +        readResult.value()->value.floatValues.assign(
