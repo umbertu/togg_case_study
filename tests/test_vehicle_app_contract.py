@@ -103,6 +103,7 @@ def test_android_bp_links_android_car():
 
     assert 'name: "TruXVehicleMonitor"' in build
     assert 'libs: ["android.car"]' in build
+    assert 'optional_uses_libs: ["android.car"]' in build
 
 
 def test_auto_drive_cycles_modes_every_ten_seconds_and_signals_every_five_seconds():
