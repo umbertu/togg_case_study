@@ -1,7 +1,7 @@
 android_app {
     name: "TruXVehicleMonitor",
     srcs: ["MainActivity.kt", "VehicleSignalRepository.kt", "IviDashboardView.kt", "TripEnergyEstimator.kt"],
-    sdk_version: "current",
+    platform_apis: true,
     libs: ["android.car"],
     privileged: false,
     certificate: "platform",
