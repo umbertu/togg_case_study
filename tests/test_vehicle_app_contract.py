@@ -151,9 +151,13 @@ def test_offline_map_is_a_background_and_climate_belongs_to_systemui():
 def test_arrival_battery_and_camera_page_contract():
     dashboard = (APP / "IviDashboardView.kt").read_text()
     activity = (APP / "MainActivity.kt").read_text()
+    landscape = dashboard.split("private fun drawIviReferenceScreen", 1)[1].split("private fun drawReferenceNavigationScene", 1)[0]
 
     assert "TripEnergyEstimator.estimate(" in dashboard
     assert '"ARRIVAL BATTERY"' in dashboard
+    assert landscape.count("drawReferenceRouteHeader(canvas, width, routeTop)") == 1
+    assert "drawMapLocationDirection" not in dashboard
+    assert "coerceAtMost(routeTop - 100f)" in landscape
     assert '"CHARGING REQUIRED"' in dashboard
     assert '"CAMERAS"' in dashboard
     assert 'listOf("360", "FRONT", "RIGHT", "REAR", "LEFT")' in dashboard

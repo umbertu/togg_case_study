@@ -742,7 +742,8 @@ class IviDashboardView(context: Context) : View(context) {
         drawRoundRect(canvas, width - 246f, 82f, width - 24f, 124f, 0f, Color.argb(235, 9, 20, 29))
         drawText(canvas, "CAMERAS", width - 135f, 110f, 16f, TEXT_PRIMARY, true, Paint.Align.CENTER)
 
-        drawReferenceRouteHeader(canvas, width)
+        val routeTop = (height - 170f).coerceAtLeast(520f)
+        drawReferenceRouteHeader(canvas, width, routeTop)
 
         val gaugeCenterX = width / 2f
         val gaugeCenterY = height * 0.40f
@@ -759,10 +760,8 @@ class IviDashboardView(context: Context) : View(context) {
 
         drawEnergyConsumptionCard(canvas, 24f, cardTop + 154f, cardWidth, 132f)
 
-        drawMapLocationDirection(canvas, width, height)
-
         val arrival = arrivalEstimate()
-        val arrivalTop = cardTop + 398f
+        val arrivalTop = (cardTop + 398f).coerceAtMost(routeTop - 100f)
         drawInfoCard(canvas, width - cardWidth - 24f, arrivalTop, cardWidth, 88f,
             "ARRIVAL BATTERY", arrival?.let { "${it.batteryPercent.roundToInt()}%" } ?: "--%",
             if (arrival?.chargingRequired == true) "CHARGING REQUIRED" else if (arrival == null) "COLLECTING AVG DATA" else "FROM AVG POWER")
@@ -860,53 +859,30 @@ class IviDashboardView(context: Context) : View(context) {
         drawText(canvas, label, x, y - 2f, size, Color.rgb(34, 58, 70), true, Paint.Align.CENTER)
     }
 
-    private fun drawReferenceRouteHeader(canvas: Canvas, width: Float) {
+    private fun drawReferenceRouteHeader(canvas: Canvas, width: Float, top: Float) {
         val left = 220f
-        val right = (width / 2f + 330f).coerceAtMost(width - 270f)
-        drawRoundRect(canvas, 220f, 18f, right, 72f, 8f, Color.argb(220, 10, 22, 32))
-        drawText(canvas, "Trip: ${tripDistanceKm.roundToInt()} km", 238f, 46f, 13f, TEXT_MUTED, true)
-        val origin = routeOrigin()
-        val destination = routeDestination()
-        drawText(canvas, "Current: $origin", width / 2f - 170f, 46f, 15f, TEXT_PRIMARY, true, Paint.Align.CENTER)
-        drawText(canvas, "->", width / 2f + 18f, 45f, 18f, TEXT_MUTED, true, Paint.Align.CENTER)
-        drawText(canvas, "Destination: $destination", width / 2f + 194f, 46f, 15f, TEXT_PRIMARY, true, Paint.Align.CENTER)
-
-        val barLeft = 244f
-        val barRight = right - 24f
-        drawRoundRect(canvas, barLeft, 62f, barRight, 66f, 2f, GAUGE_TRACK)
-        val progress = (tripDistanceKm / routeDistanceKm().coerceAtLeast(1f)).coerceIn(0f, 1f)
-        drawRoundRect(canvas, barLeft, 62f, barLeft + (barRight - barLeft) * progress, 66f, 2f, modeAccent())
-        drawCircle(canvas, barLeft + (barRight - barLeft) * progress, 64f, 7f, modeAccent())
-
-        drawText(canvas, "${remainingRouteKm().roundToInt()} km remaining", right - 24f, 46f, 13f, TEXT_MUTED, true, Paint.Align.RIGHT)
-    }
-
-    private fun drawMapLocationDirection(canvas: Canvas, width: Float, height: Float) {
-        val left = 220f
-        val right = width - 220f
-        val top = (height - 170f).coerceAtLeast(520f)
-        val bottom = top + 72f
-
-        drawRoundRect(canvas, left, top, right, bottom, 6f, Color.argb(225, 9, 18, 26))
+        val right = (width - 270f).coerceAtLeast(left + 430f)
+        drawRoundRect(canvas, left, top, right, top + 72f, 6f, Color.argb(225, 9, 18, 26))
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 2f
         paint.color = BORDER
-        canvas.drawRect(left, top, right, bottom, paint)
+        canvas.drawRect(left, top, right, top + 72f, paint)
         paint.style = Paint.Style.FILL
 
-        drawLocationPin(canvas, left + 36f, top + 28f)
-        drawText(canvas, "Current: Kadıköy, İstanbul", left + 58f, top + 31f, 14f, TEXT_PRIMARY, true)
-        drawText(canvas, "->", width / 2f - 28f, top + 31f, 16f, TEXT_MUTED, true, Paint.Align.CENTER)
-        drawText(canvas, "Destination: ${routeDestination()}", width / 2f + 18f, top + 31f, 14f, TEXT_PRIMARY, true)
+        val origin = routeOrigin()
+        val destination = routeDestination()
+        drawText(canvas, "Current: $origin", left + 22f, top + 25f, 14f, TEXT_PRIMARY, true)
+        drawText(canvas, "->", (left + right) / 2f, top + 25f, 16f, TEXT_MUTED, true, Paint.Align.CENTER)
+        drawText(canvas, "Destination: $destination", right - 22f, top + 25f, 14f, TEXT_PRIMARY, true, Paint.Align.RIGHT)
 
-        val barLeft = (width / 2f - 170f)
-        val barRight = (width / 2f + 170f)
-        drawRoundRect(canvas, barLeft, top + 48f, barRight, top + 52f, 2f, GAUGE_TRACK)
+        drawText(canvas, "Trip: ${tripDistanceKm.roundToInt()} km", left + 22f, top + 63f, 11f, TEXT_MUTED, true)
+        drawText(canvas, "${remainingRouteKm().roundToInt()} km remaining", right - 22f, top + 63f, 11f, TEXT_MUTED, true, Paint.Align.RIGHT)
+        val barLeft = left + 150f
+        val barRight = right - 150f
         val progress = (tripDistanceKm / routeDistanceKm().coerceAtLeast(1f)).coerceIn(0f, 1f)
-        drawRoundRect(canvas, barLeft, top + 48f, barLeft + (barRight - barLeft) * progress, top + 52f, 2f, modeAccent())
-        drawCircle(canvas, barLeft + (barRight - barLeft) * progress, top + 50f, 6f, modeAccent())
-
-        drawText(canvas, "${remainingRouteKm().roundToInt()} km remaining", right - 34f, top + 66f, 11f, TEXT_MUTED, true, Paint.Align.RIGHT)
+        drawRoundRect(canvas, barLeft, top + 43f, barRight, top + 47f, 2f, GAUGE_TRACK)
+        drawRoundRect(canvas, barLeft, top + 43f, barLeft + (barRight - barLeft) * progress, top + 47f, 2f, modeAccent())
+        drawCircle(canvas, barLeft + (barRight - barLeft) * progress, top + 45f, 6f, modeAccent())
     }
 
     private fun drawEnergyConsumptionCard(canvas: Canvas, left: Float, top: Float, width: Float, height: Float) {
