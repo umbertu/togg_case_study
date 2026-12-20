@@ -16,9 +16,6 @@
     <application
         android:label="Vehicle Signal Monitor"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
-        <uses-library
-            android:name="android.car"
-            android:required="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">

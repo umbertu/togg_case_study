@@ -14,7 +14,7 @@ def test_manifest_requests_car_speed_permission():
     assert 'android.car.permission.CAR_POWERTRAIN' in manifest
     assert 'android.permission.ACCESS_COARSE_LOCATION' in manifest
     assert 'android.permission.ACCESS_FINE_LOCATION' in manifest
-    assert 'android:name="android.car"' in manifest
+    assert '<uses-library' not in manifest
     assert 'com.togg.trux.vehicle.MainActivity' not in manifest
     assert 'android:name=".MainActivity"' in manifest
 
@@ -103,7 +103,7 @@ def test_android_bp_links_android_car():
 
     assert 'name: "TruXVehicleMonitor"' in build
     assert 'libs: ["android.car"]' in build
-    assert 'optional_uses_libs: ["android.car"]' in build
+    assert 'optional_uses_libs:' not in build
 
 
 def test_auto_drive_cycles_modes_every_ten_seconds_and_signals_every_five_seconds():
