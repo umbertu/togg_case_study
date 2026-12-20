@@ -51,8 +51,7 @@ def test_activity_waits_for_car_and_cleans_up():
     assert "VehicleSignalRepository(this)" in activity
     assert "it.start()" in activity
     assert "requestPermissions(missingPermissions.toTypedArray()" in activity
-    assert 'Build.HARDWARE == "ranchu"' in activity
-    assert "dashboard.startAutomaticDrive()" in activity
+    assert "dashboard.startAutomaticDrive()" not in activity
     assert "requestCurrentLocation" in activity
     assert "requestLocationUpdates(provider, 10_000L" in activity
     assert "Geocoder.GeocodeListener" in activity

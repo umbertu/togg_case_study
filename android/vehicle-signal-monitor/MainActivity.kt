@@ -38,7 +38,6 @@ class MainActivity : Activity() {
         }
 
         requestCarPermissions()
-        if (Build.HARDWARE == "ranchu") dashboard.startAutomaticDrive()
     }
 
     private fun requestCarPermissions() {
