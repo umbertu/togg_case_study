@@ -1,9 +1,7 @@
 diff --git a/device/generic/car/sdk_car_x86_64.mk b/device/generic/car/sdk_car_x86_64.mk
 --- a/device/generic/car/sdk_car_x86_64.mk
 +++ b/device/generic/car/sdk_car_x86_64.mk
-@@ -55,2 +55,10 @@
- PRODUCT_MODEL := Car on x86_64 emulator
- AB_OTA_UPDATER := true
+@@ -56,0 +57,8 @@
 +
 +PRODUCT_PACKAGES += \
 +    TruXLauncher \
