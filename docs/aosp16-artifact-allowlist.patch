@@ -1,0 +1,8 @@
+diff --git a/device/generic/car/sdk_car_x86_64.mk b/device/generic/car/sdk_car_x86_64.mk
+--- a/device/generic/car/sdk_car_x86_64.mk
++++ b/device/generic/car/sdk_car_x86_64.mk
+@@ -64,0 +65,4 @@
++PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
++    system/app/TruXVehicleMonitor/% \
++    system/priv-app/TruXBootAgent/% \
++    system/priv-app/TruXLauncher/%
