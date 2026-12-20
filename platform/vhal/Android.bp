@@ -1,0 +1,11 @@
+cc_library {
+    name: "libTruXVehiclePropertyProvider",
+    vendor: true,
+    srcs: [
+        "VehiclePropertyProvider.cpp",
+        "VehicleHalAdapter.cpp",
+    ],
+    export_include_dirs: ["."],
+    rtti: true,
+    cpp_std: "c++17",
+}

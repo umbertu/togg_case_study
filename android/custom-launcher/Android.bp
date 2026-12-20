@@ -1,0 +1,9 @@
+android_app {
+    name: "TruXLauncher",
+    srcs: ["*.kt"],
+    sdk_version: "current",
+    privileged: true,
+    certificate: "platform",
+    manifest: "AndroidManifest.xml",
+    overrides: ["Launcher3"],
+}

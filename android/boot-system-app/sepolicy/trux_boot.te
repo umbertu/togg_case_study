@@ -1,0 +1,3 @@
+# TruXBootAgent is an Android app module, not an init-daemon domain.
+# AOSP app policy should follow the target's platform-app signature and existing
+# app/service types; do not add init_daemon_domain or native executable labels.

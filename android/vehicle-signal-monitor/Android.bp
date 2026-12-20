@@ -1,0 +1,10 @@
+android_app {
+    name: "TruXVehicleMonitor",
+    srcs: ["MainActivity.kt", "VehicleSignalRepository.kt", "IviDashboardView.kt", "TripEnergyEstimator.kt"],
+    sdk_version: "current",
+    libs: ["android.car"],
+    privileged: false,
+    certificate: "platform",
+    manifest: "AndroidManifest.xml",
+    asset_dirs: ["src/main/assets"],
+}

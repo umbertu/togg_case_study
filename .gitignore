@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# Android / Gradle
+.gradle/
+build/
+*.iml
+local.properties
+secrets.properties
+
+# Local emulator captures and editor state
+dashboard*.png
+.vscode/
+
+# Downloaded SDK image archives and extracted image output
+sdk_image/

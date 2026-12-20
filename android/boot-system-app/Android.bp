@@ -1,0 +1,8 @@
+android_app {
+    name: "TruXBootAgent",
+    srcs: ["*.kt"],
+    sdk_version: "current",
+    privileged: true,
+    certificate: "platform",
+    manifest: "AndroidManifest.xml",
+}
