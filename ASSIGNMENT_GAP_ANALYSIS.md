@@ -6,11 +6,23 @@ This document evaluates [20240801_Togg_TruX_Technical_TestAssignment_AOSP_Androi
 
 | PDF requirement | Repository evidence | Status | Remaining acceptance gate |
 | --- | --- | --- | --- |
-| 1. Customized AOSP/AAOS with launcher and SystemUI | Launcher module, manifest, activity, SystemUI overlay generator, integration docs | Partial | Build a source-backed AAOS image, integrate native CarSystemUI, replace HOME persistently, and verify reboot/keyguard/dock behavior |
-| 2. System app active at boot | Boot receiver, foreground service, manifest, contract tests | Partial | Platform signing, privileged/system placement, special-use grant, direct/locked boot, restart and notification verification |
-| 3. VHAL integration | Property map, C++ provider/adapter, Python simulator, native validation | Partial | Bind the provider to the target Vehicle service, add Soong/AIDL-HIDL/VINTF/SELinux integration, and test real callbacks |
-| 4. Android app consuming VHAL | Vehicle monitor, CarPropertyManager repository, battery/range UI, unit tests | Implemented locally | Prove reads from the Task 3 provider and verify unavailable/disconnect/reconnect/error behavior |
-| 5. Repository documentation | README, integration guide, handoff, architecture presentation, tests | Implemented locally | Publish the repository, attach exact build evidence, and confirm asset licenses |
+| 1. Customized AOSP/AAOS with launcher and SystemUI | Launcher module, manifest, activity, SystemUI overlay generator; GCP-built Android 16 image boots locally; Launcher HOME works until reboot in a writable overlay | Partial | Add Launcher to the product/default HOME configuration; persist and verify after reboot; integrate native CarSystemUI resources; build a reproducible TruX image |
+| 2. System app active at boot | Boot receiver/service APK staged in a writable system overlay; reboot logs and `dumpsys` confirm foreground start from `LOCKED_BOOT_COMPLETED` for users 0 and 10 | Partial | Integrate the app into the product with the target signing/privilege policy and verify boot behavior in a clean source-built image |
+| 3. VHAL integration | Property map, C++ provider/adapter, Python simulator; CarService is present in the Android 16 image | Partial | Bind/register the project provider with the target AIDL Vehicle service, add build/VINTF/SELinux configuration, and test actual provider callbacks |
+| 4. Android app consuming VHAL | Monitor APK installs and runs on the GCP-built image; Auto Drive simulation was active during visual validation | Partial | Demonstrate live reads from the Task 3 provider and test unavailable/error/disconnect/reconnect behavior |
+| 5. Repository documentation | README, integration guide, handoff, presentation and tests are published; user confirmed visual asset redistribution rights | Implemented locally | Record exact pinned manifest/build evidence and email the repository link and submission summary |
+
+The user reports the GCP checkout at `~/aosp16`, initialized from
+`android16-release`, with lunch target `sdk_car_x86_64-aosp_current-userdebug`.
+The generated SDK image ZIP is present locally and boots with fingerprint
+`Android/sdk_car_x86_64/emulator_car64_x86_64:16/BP2A.250605.031.A2/eng.umutbe:userdebug/test-keys`.
+This is a stock target image with runtime overlay tests; the repository modules
+have not been integrated into the product build. The pinned `repo manifest -r`
+output is still missing.
+
+The reported build workaround removed the `opensourcerequest` entry from
+`external/conscrypt/apex/Android.bp`. Resolve the missing license module or
+restore the correct license metadata before distributing the image.
 
 ## General guidance
 
@@ -31,12 +43,18 @@ This document evaluates [20240801_Togg_TruX_Technical_TestAssignment_AOSP_Androi
 - [ ] Integrate native CarSystemUI overlays in `frameworks/base/packages/SystemUI`, preserving keyguard, notifications, assistant, navigation and dock behavior.
 - [ ] Build and boot a reproducible custom image.
 - [ ] Verify launch, reboot, day-one recovery and fallback behavior.
+- [x] Boot the user-provided `sdk_car_x86_64` image locally and confirm its build fingerprint.
+- [x] Verify TruXLauncher can resolve as HOME at runtime on a writable test overlay.
+- [ ] Configure TruXLauncher as product default HOME; runtime selection reverted to FallbackHome after reboot.
+- [ ] Integrate and verify the native CarSystemUI overlay; it is not included in the test overlay.
 
 ### Boot agent
 
 - [ ] Verify locked boot and direct boot behavior.
 - [ ] Confirm the foreground service notification and special-use permissions in a source-built image.
 - [ ] Verify restart after reboot and service exception recovery.
+- [x] On the writable test overlay, observe BootAgent start from `LOCKED_BOOT_COMPLETED` and run foreground for users 0 and 10.
+- [ ] Repeat boot/notification/restart validation with BootAgent included in the actual product image.
 
 ### VHAL
 
@@ -70,8 +88,8 @@ This document evaluates [20240801_Togg_TruX_Technical_TestAssignment_AOSP_Androi
 
 ### Repository publication
 
-- [ ] Publish the repository on GitHub.
-- [ ] Confirm redistributable rights for map, vehicle, camera and Togg assets.
+- [x] Publish the repository on GitHub.
+- [x] Confirm redistributable rights for map, vehicle, camera and Togg assets with the user.
 - [ ] Attach exact source revision, build logs, image fingerprints and screenshots.
 - [ ] Send the repository link and submission summary.
 

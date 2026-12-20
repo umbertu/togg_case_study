@@ -42,11 +42,24 @@ data flow, boot/SystemUI ownership, estimation assumptions and acceptance gates.
 
 | Requirement | Available Now | Still Required |
 | --- | --- | --- |
-| 1. Custom AAOS, Launcher and SystemUI | Delivered SDK 36 image booted; Launcher installed and runtime HOME set; SystemUI overlay generator | AAOS source/checkouts, persistent source-built launcher replacement, trusted native SystemUI integration and full image build |
-| 2. Boot-time system app | Receiver/service source, special-use permission and contract tests; reboot ran | Image inclusion/signing, privileged UID, foreground-service policy and persistent boot lifecycle verification |
-| 3. Own VHAL integration | C++ provider/validation and Python simulator | Bind provider to the target AIDL/HIDL Vehicle service, register/build it, VINTF and SELinux integration, test events/errors across native service and CarService |
-| 4. VHAL-consuming app | APK reads stock emulator VHAL live: 0 m/s, 150 kWh, 50 km range, Park | Prove reads from our own Task 3 provider, not only stock emulator VHAL; verify disconnect/error recovery |
-| 5. Repository documentation | Local build/run/tests and platform integration guidance | Reproducible custom-image commands and evidence, publish repository and send its link |
+| 1. Custom AAOS, Launcher and SystemUI | User-built Android 16 `sdk_car_x86_64` image boots locally; TruXLauncher was staged in a writable emulator overlay and selected as HOME at runtime | Add launcher to the product and make HOME persistent across reboot; integrate and validate native CarSystemUI overlay; build a reproducible TruX image |
+| 2. Boot-time system app | BootAgent was staged in a writable emulator overlay; `LOCKED_BOOT_COMPLETED` started its foreground service on the test image | Add it to the actual product image with target signing/privilege policy; validate clean-image boot, notification and restart behavior |
+| 3. Own VHAL integration | C++ provider/adapter reference and Python simulator exist; Android 16 CarService is available in the image | Bind/register the project provider with the target Vehicle service, add VINTF/build/SELinux integration, and validate callbacks and real signal data |
+| 4. VHAL-consuming app | Monitor APK installs and runs on the user-built image; the displayed dashboard was in Auto Drive simulation | Demonstrate a live value from the project provider, not simulation or stock VHAL; test errors, disconnect and recovery |
+| 5. Repository documentation | Project and README are published on GitHub; supplied visual asset rights were confirmed by the user | Record exact manifest/build/runtime evidence and email the repository link and submission summary |
+
+The user reports building `sdk_car_x86_64-aosp_current-userdebug` from the
+`android16-release` manifest on a Google Cloud VM. The image reports build ID
+`BP2A.250605.031.A2` and fingerprint
+`Android/sdk_car_x86_64/emulator_car64_x86_64:16/BP2A.250605.031.A2/eng.umutbe:userdebug/test-keys`.
+It was booted on Windows from `sdk_image/sdk-repo-linux-system-images.zip`.
+The Launcher and BootAgent checks used a writable emulator overlay; they are
+not proof that either module is present in a reproducible source-built product.
+The exact pinned repo manifest was not captured.
+
+The reported Soong workaround removed the `opensourcerequest` license
+dependency from `external/conscrypt/apex/Android.bp`. Reconcile that license
+metadata in the source tree before treating the build as a distributable image.
 
 The map background is a rotated user-supplied Google Maps photograph, not live
 map data. Camera scenes are cropped photographic simulations with a schematic
