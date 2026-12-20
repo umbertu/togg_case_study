@@ -152,12 +152,18 @@ def test_arrival_battery_and_camera_page_contract():
     dashboard = (APP / "IviDashboardView.kt").read_text()
     activity = (APP / "MainActivity.kt").read_text()
     landscape = dashboard.split("private fun drawIviReferenceScreen", 1)[1].split("private fun drawReferenceNavigationScene", 1)[0]
+    route_panel = dashboard.split("private fun drawReferenceRouteHeader", 1)[1].split("private fun drawEnergyConsumptionCard", 1)[0]
 
     assert "TripEnergyEstimator.estimate(" in dashboard
     assert '"ARRIVAL BATTERY"' in dashboard
     assert landscape.count("drawReferenceRouteHeader(canvas, width, routeTop)") == 1
     assert "drawMapLocationDirection" not in dashboard
     assert "coerceAtMost(routeTop - 100f)" in landscape
+    assert "val routeWidth = min(760f, width - 44f)" in route_panel
+    assert "val gaugeCenterY = height * 0.43f" in landscape
+    assert "val radius = min(height * 0.24f, 150f)" in landscape
+    assert "private const val REFERENCE_CONTROLS_TOP = 18f" in dashboard
+    assert "if (widthDp > heightDp) 112f else MODE_SEGMENT_WIDTH" in dashboard
     assert '"CHARGING REQUIRED"' in dashboard
     assert '"CAMERAS"' in dashboard
     assert 'listOf("360", "FRONT", "RIGHT", "REAR", "LEFT")' in dashboard

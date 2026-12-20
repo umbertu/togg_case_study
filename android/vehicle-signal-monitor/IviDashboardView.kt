@@ -471,16 +471,20 @@ class IviDashboardView(context: Context) : View(context) {
                     }
                     return true
                 }
-                if (y in 82f..124f && x in (widthDp - 246f)..(widthDp - 24f)) {
+                val cameraControlTop = if (widthDp > heightDp) REFERENCE_CONTROLS_TOP else MODE_SELECTOR_TOP
+                if (y in cameraControlTop..(cameraControlTop + 42f) && x in (widthDp - 246f)..(widthDp - 24f)) {
                     cameraPage = true
                     updateContentDescription()
                     invalidate()
                     return true
                 }
-                if (y in MODE_SELECTOR_TOP..(MODE_SELECTOR_TOP + MODE_SELECTOR_HEIGHT) &&
-                    x in (centerX - MODE_SELECTOR_WIDTH / 2f)..(centerX + MODE_SELECTOR_WIDTH / 2f)) {
-                    val modeLeft = centerX - MODE_SELECTOR_WIDTH / 2f
-                    val modeIndex = ((x - modeLeft) / MODE_SEGMENT_WIDTH).toInt()
+                val modeSelectorTop = if (widthDp > heightDp) REFERENCE_CONTROLS_TOP else MODE_SELECTOR_TOP
+                val modeSegmentWidth = if (widthDp > heightDp) 112f else MODE_SEGMENT_WIDTH
+                val modeSelectorWidth = if (widthDp > heightDp) 336f else MODE_SELECTOR_WIDTH
+                if (y in modeSelectorTop..(modeSelectorTop + MODE_SELECTOR_HEIGHT) &&
+                    x in (centerX - modeSelectorWidth / 2f)..(centerX + modeSelectorWidth / 2f)) {
+                    val modeLeft = centerX - modeSelectorWidth / 2f
+                    val modeIndex = ((x - modeLeft) / modeSegmentWidth).toInt()
                     when (modeIndex) {
                         0 -> setDriveMode(MODE_ECO)
                         1 -> setDriveMode(MODE_NORMAL)
@@ -502,9 +506,11 @@ class IviDashboardView(context: Context) : View(context) {
                     }
                 }
 
-                if (y in TOP_SIGNAL_TOP..(TOP_SIGNAL_TOP + TOP_SIGNAL_SIZE)) {
-                    val leftSignalLeft = centerX - MODE_SELECTOR_WIDTH / 2f - 60f
-                    val rightSignalLeft = centerX + MODE_SELECTOR_WIDTH / 2f + 12f
+                val signalTop = if (widthDp > heightDp) REFERENCE_CONTROLS_TOP - 3f else TOP_SIGNAL_TOP
+                val signalHeight = if (widthDp > heightDp) 48f else TOP_SIGNAL_SIZE
+                if (y in signalTop..(signalTop + signalHeight)) {
+                    val leftSignalLeft = if (widthDp > heightDp) centerX - 230f else centerX - MODE_SELECTOR_WIDTH / 2f - 60f
+                    val rightSignalLeft = if (widthDp > heightDp) centerX + 182f else centerX + MODE_SELECTOR_WIDTH / 2f + 12f
                     if (x in leftSignalLeft..(leftSignalLeft + TOP_SIGNAL_SIZE)) {
                         turnSignalSide = if (turnSignalSide == -1) 0 else -1
                         invalidate()
@@ -729,25 +735,26 @@ class IviDashboardView(context: Context) : View(context) {
         }
 
 
-        drawRoundRect(canvas, width / 2f - 170f, 82f, width / 2f + 170f, 124f, 8f, Color.argb(235, 9, 20, 29))
-        drawTurnSignalButton(canvas, width / 2f - 230f, 82f, leftSignal = true)
-        drawTurnSignalButton(canvas, width / 2f + 182f, 82f, leftSignal = false)
+        val controlsTop = REFERENCE_CONTROLS_TOP
+        drawRoundRect(canvas, width / 2f - 170f, controlsTop, width / 2f + 170f, controlsTop + 42f, 8f, Color.argb(235, 9, 20, 29))
+        drawTurnSignalButton(canvas, width / 2f - 230f, controlsTop - 3f, leftSignal = true)
+        drawTurnSignalButton(canvas, width / 2f + 182f, controlsTop - 3f, leftSignal = false)
         listOf(MODE_ECO, MODE_NORMAL, MODE_SPORT).forEachIndexed { index, mode ->
             val segmentLeft = width / 2f - 168f + index * 112f
             val active = driveMode == mode
-            if (active) drawRoundRect(canvas, segmentLeft + 3f, 85f, segmentLeft + 109f, 121f, 0f, modeAccent())
-            drawText(canvas, mode, segmentLeft + 56f, 110f, 12f, if (active) BACKGROUND_TOP else TEXT_PRIMARY, true, Paint.Align.CENTER)
+            if (active) drawRoundRect(canvas, segmentLeft + 3f, controlsTop + 3f, segmentLeft + 109f, controlsTop + 39f, 0f, modeAccent())
+            drawText(canvas, mode, segmentLeft + 56f, controlsTop + 28f, 12f, if (active) BACKGROUND_TOP else TEXT_PRIMARY, true, Paint.Align.CENTER)
         }
 
-        drawRoundRect(canvas, width - 246f, 82f, width - 24f, 124f, 0f, Color.argb(235, 9, 20, 29))
-        drawText(canvas, "CAMERAS", width - 135f, 110f, 16f, TEXT_PRIMARY, true, Paint.Align.CENTER)
+        drawRoundRect(canvas, width - 246f, controlsTop, width - 24f, controlsTop + 42f, 0f, Color.argb(235, 9, 20, 29))
+        drawText(canvas, "CAMERAS", width - 135f, controlsTop + 28f, 16f, TEXT_PRIMARY, true, Paint.Align.CENTER)
 
         val routeTop = (height - 170f).coerceAtLeast(520f)
         drawReferenceRouteHeader(canvas, width, routeTop)
 
         val gaugeCenterX = width / 2f
-        val gaugeCenterY = height * 0.40f
-        val radius = min(height * 0.19f, 118f)
+        val gaugeCenterY = height * 0.43f
+        val radius = min(height * 0.24f, 150f)
         drawGauge(canvas, gaugeCenterX, gaugeCenterY, radius)
 
         val cardWidth = min(235f, width * 0.22f)
@@ -860,8 +867,9 @@ class IviDashboardView(context: Context) : View(context) {
     }
 
     private fun drawReferenceRouteHeader(canvas: Canvas, width: Float, top: Float) {
-        val left = 220f
-        val right = (width - 270f).coerceAtLeast(left + 430f)
+        val routeWidth = min(760f, width - 44f)
+        val left = (width - routeWidth) / 2f
+        val right = left + routeWidth
         drawRoundRect(canvas, left, top, right, top + 72f, 6f, Color.argb(225, 9, 18, 26))
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 2f
@@ -1537,6 +1545,7 @@ class IviDashboardView(context: Context) : View(context) {
         private const val MODE_SELECTOR_HEIGHT = 42f
         private const val MODE_SELECTOR_WIDTH = 288f
         private const val MODE_SEGMENT_WIDTH = 96f
+        private const val REFERENCE_CONTROLS_TOP = 18f
         private const val ROUTE_BANNER_TOP = 82f
         private const val MAP_TOP = 148f
         private const val ROUTE_BANNER_HEIGHT = 44f
