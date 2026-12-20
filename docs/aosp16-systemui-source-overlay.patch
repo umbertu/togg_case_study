@@ -1,5 +1,8 @@
 --- a/device/generic/car/sdk_car_x86_64.mk
 +++ b/device/generic/car/sdk_car_x86_64.mk
-@@ -64,1 +64,2 @@
+@@ -63,3 +63,4 @@
+ PRODUCT_PACKAGES -= CarLauncher
  DEVICE_PACKAGE_OVERLAYS += device/generic/car/trux/overlay
 +PRODUCT_ENFORCE_RRO_EXCLUDED_OVERLAYS += device/generic/car/trux/overlay
+ PRODUCT_ARTIFACT_PATH_REQUIREMENT_ALLOWED_LIST += \
+
