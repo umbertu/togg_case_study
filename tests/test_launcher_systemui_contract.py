@@ -17,6 +17,7 @@ def test_launcher_declares_home_default_and_car_dock():
     assert 'android.intent.category.HOME' in manifest
     assert 'android.intent.category.DEFAULT' in manifest
     assert 'android.intent.category.CAR_DOCK' in manifest
+    assert 'Theme.DeviceDefault.NoActionBar' in manifest
 
 
 def test_launcher_build_replaces_stock_launchers():
@@ -33,6 +34,7 @@ def test_launcher_has_vehicle_monitor_entry():
     assert 'com.togg.trux.vehicle' in policy
     assert 'LauncherPolicy.VEHICLE_MONITOR_PACKAGE' in activity
     assert 'Vehicle Monitor' in activity
+    assert 'fitsSystemWindows = true' in activity
 
 
 def test_systemui_is_an_aosp_module_and_has_source():

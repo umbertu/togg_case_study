@@ -12,6 +12,7 @@ class TruXLauncherActivity : Activity() {
 
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            fitsSystemWindows = true
             setPadding(48, 48, 48, 48)
         }
 
