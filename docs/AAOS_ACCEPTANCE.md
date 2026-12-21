@@ -44,6 +44,26 @@ The upstream revisions are in [aosp16-pinned-manifest.xml](aosp16-pinned-manifes
 They must be combined with the project module copies and integration patches;
 the manifest alone does not include local AOSP edits.
 
+## Fresh Main-branch Image Build
+
+- The AOSP target `sdk_car_x86_64-aosp_current-userdebug` completed `m -j8`
+  and `m emu_img_zip -j8` successfully. The AOSP integration used project
+  source at `fada709`; the later `9bad526` commit changes README evidence only.
+- Image archive SHA-256:
+  `77da3b8ac6d108df4e5745cbd73f1738e2cef04adfc94b72969fa4b26267c990`.
+- The archive is a local build artifact, not committed to Git. Its extracted
+  image directory is `sdk_image/integrated-main-9bad526/x86_64`.
+- The image cold-booted on the `TruXAAOS_Delivery` Automotive profile using
+  that directory as the emulator `-sysdir`. Existing AVD userdata was retained.
+  The runtime fingerprint is
+  `Android/sdk_car_x86_64/emulator_car64_x86_64:16/BP2A.250605.031.A2/eng.umutbe:userdebug/test-keys`.
+- The monitor launched for Driver user 10, and the native front/rear seat
+  controls were visible outside the app. The VHAL simulator was run from the
+  main checkout against the same emulator. This is a fresh-image UI smoke
+  check; the full reboot and boot-agent acceptance above remains the separately
+  recorded acceptance run.
+- [Fresh main-image dashboard and native seat controls](evidence/aaos/live-main-seat-controls.png)
+
 ## Runtime Evidence
 
 - [Launcher and native seat controls](evidence/aaos/home.png)
