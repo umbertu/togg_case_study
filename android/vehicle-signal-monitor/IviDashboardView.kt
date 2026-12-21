@@ -48,7 +48,8 @@ class IviDashboardView(context: Context) : View(context) {
     private var tripDistanceKm = 0f
     private var tripElapsedSeconds = 0f
     private var averagePowerKw: Float? = null
-    private var currentEstimatedPowerKw = 1.2f
+    private var currentEstimatedPowerKw = 0.8f
+    private val tripAccumulator = TripEnergyEstimator.TripAccumulator()
     private var turnSignalSide = -1
     private var nextTurnSignalSwapAt = 0L
     private var driveMode = MODE_NORMAL
@@ -205,7 +206,8 @@ class IviDashboardView(context: Context) : View(context) {
 
     private fun setDriveMode(mode: String) {
         driveMode = mode
-        currentEstimatedPowerKw = estimatedPowerAt(speedState.speedKmh ?: 0f)
+        currentEstimatedPowerKw = speedState.batteryPowerKw?.takeUnless { simulationMode }
+            ?: estimatedPowerAt(speedState.speedKmh ?: 0f)
         if (simulationMode) publishSimulatedState() else invalidate()
     }
 
@@ -254,28 +256,35 @@ class IviDashboardView(context: Context) : View(context) {
         return 2.0 * EARTH_RADIUS_KM * kotlin.math.asin(kotlin.math.sqrt(haversine))
     }
 
-    private fun estimatedTripDuration(): String {
-        val cruiseSpeed = when (driveMode) {
+    private fun forecastCruiseSpeed(): Float {
+        val plannedSpeed = when (driveMode) {
             MODE_ECO -> 90f
             MODE_SPORT -> 105f
             else -> 98f
         }
+        return speedState.speedKmh?.takeIf { it > 5f } ?: plannedSpeed
+    }
+
+    private fun estimatedTripDuration(): String {
+        val cruiseSpeed = forecastCruiseSpeed()
         val remainingKm = remainingRouteKm()
         val totalMinutes = (remainingKm / cruiseSpeed * 60f).roundToInt()
         return "${totalMinutes / 60}h ${totalMinutes % 60}m"
     }
 
     private fun arrivalEstimate(): TripEnergyEstimator.Arrival? {
-        if (!simulationMode || tripElapsedSeconds < 10f) return null
-        val averagePower = averagePowerKw ?: return null
-        val averageSpeed = tripDistanceKm / (tripElapsedSeconds / 3600f)
-        if (averageSpeed < 5f) return null
+        val cruiseSpeed = forecastCruiseSpeed()
+        val capacity = speedState.batteryCapacityKWh
+            ?: if (simulationMode) SIMULATED_BATTERY_CAPACITY_KWH else return null
+        val power = if (!simulationMode && (speedState.speedKmh ?: 0f) > 5f) {
+            speedState.batteryPowerKw?.takeIf { it > 0f } ?: estimatedPowerAt(cruiseSpeed)
+        } else estimatedPowerAt(cruiseSpeed)
         return TripEnergyEstimator.estimate(
             speedState.batteryPercent ?: return null,
-            SIMULATED_BATTERY_CAPACITY_KWH,
+            capacity,
             remainingRouteKm(),
-            averagePower,
-            averageSpeed,
+            power,
+            cruiseSpeed,
         )
     }
 
@@ -352,15 +361,8 @@ class IviDashboardView(context: Context) : View(context) {
     }
 
     private fun publishSimulatedState() {
-        val averageSpeedKmh = if (tripElapsedSeconds > 0f) tripDistanceKm / (tripElapsedSeconds / 3600f) else 0f
-        val defaultEfficiency = SIMULATED_BATTERY_CAPACITY_KWH / referenceRangeKm.coerceAtLeast(1f)
-        val observedEfficiency = if (tripElapsedSeconds >= 10f && averageSpeedKmh > 5f && averagePowerKw != null) {
-            averagePowerKw!! / averageSpeedKmh
-        } else {
-            defaultEfficiency
-        }
-        val efficiencyKWhPerKm = observedEfficiency
-            .coerceIn(defaultEfficiency * 0.8f, defaultEfficiency * 1.25f)
+        val cruiseSpeed = simulatedSpeedKmh.takeIf { it > 5f } ?: 98f
+        val efficiencyKWhPerKm = estimatedPowerAt(cruiseSpeed) / cruiseSpeed
         val remainingEnergyKWh = SIMULATED_BATTERY_CAPACITY_KWH * (simulatedBatteryPercent / 100f)
         val estimatedRangeKm = (remainingEnergyKWh / efficiencyKWhPerKm).coerceAtLeast(0f)
         speedState = VehicleSignalRepository.SpeedState(
@@ -369,32 +371,38 @@ class IviDashboardView(context: Context) : View(context) {
             batteryPercent = simulatedBatteryPercent,
             rangeKm = estimatedRangeKm,
             simulated = true,
+            batteryCapacityKWh = SIMULATED_BATTERY_CAPACITY_KWH,
+            batteryPowerKw = currentEstimatedPowerKw,
         )
         updateContentDescription()
         invalidate()
     }
 
     private fun estimatedPowerAt(speedKmh: Float): Float {
-        val safeSpeed = speedKmh.coerceIn(0f, 160f)
         val modeFactor = when (driveMode) {
             MODE_ECO -> 0.82f
             MODE_SPORT -> 1.32f
             else -> 1f
         }
-        return (1.2f + 0.12f * safeSpeed + 0.0004f * safeSpeed * safeSpeed) * modeFactor
+        return TripEnergyEstimator.powerAtSpeed(
+            speedKmh.coerceIn(0f, 300f),
+            if (simulationMode) 20f * modeFactor else 20f,
+        ) ?: 0f
     }
 
     private fun recordPowerSample(speedKmh: Float, elapsedSeconds: Float) {
-        currentEstimatedPowerKw = estimatedPowerAt(speedKmh)
+        currentEstimatedPowerKw = speedState.batteryPowerKw?.takeUnless { simulationMode }
+            ?: estimatedPowerAt(speedKmh)
         val elapsed = elapsedSeconds.coerceIn(0f, 5f)
-        if (elapsed <= 0f) return
-        tripEnergyKWh += currentEstimatedPowerKw * elapsed / 3600f
-        tripDistanceKm += speedKmh.coerceAtLeast(0f) * elapsed / 3600f
-        tripElapsedSeconds += elapsed
-        averagePowerKw = tripEnergyKWh / (tripElapsedSeconds / 3600f)
+        tripAccumulator.sample(speedKmh.coerceAtLeast(0f), currentEstimatedPowerKw, elapsed)
+        tripEnergyKWh = tripAccumulator.energyKWh.toFloat()
+        tripDistanceKm = tripAccumulator.distanceKm.toFloat()
+        tripElapsedSeconds = tripAccumulator.elapsedSeconds.toFloat()
+        averagePowerKw = if (tripElapsedSeconds > 0f) tripEnergyKWh / (tripElapsedSeconds / 3600f) else null
     }
 
     private fun resetTripPowerStats() {
+        tripAccumulator.reset()
         tripEnergyKWh = 0f
         tripDistanceKm = 0f
         tripElapsedSeconds = 0f
@@ -413,7 +421,15 @@ class IviDashboardView(context: Context) : View(context) {
             speedState.speedKmh == null -> "Waiting for vehicle speed"
             else -> "Vehicle speed ${speedState.speedKmh?.roundToInt() ?: 0} kilometers per hour, gear ${speedState.gear ?: "unknown"}"
         }
-        contentDescription = vehicleDescription
+        fun energyLabel(value: Float?): String = value?.let {
+            ((it * 10f).roundToInt() / 10f).toString()
+        } ?: "unavailable"
+        val current = speedState.speedKmh?.takeIf { it > 2f }?.let {
+            currentEstimatedPowerKw / it * 100f
+        }
+        contentDescription = "$vehicleDescription, current consumption ${energyLabel(current)} kWh per 100 km, " +
+            "average consumption ${energyLabel(tripAccumulator.averageConsumption)} kWh per 100 km, " +
+            "arrival battery ${energyLabel(arrivalEstimate()?.batteryPercent)} percent"
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -786,7 +802,7 @@ class IviDashboardView(context: Context) : View(context) {
         val arrivalTop = (cardTop + 398f).coerceAtMost(routeTop - 100f)
         drawInfoCard(canvas, width - cardWidth - 24f, arrivalTop, cardWidth, 88f,
             "ARRIVAL BATTERY", arrival?.let { "${it.batteryPercent.roundToInt()}%" } ?: "--%",
-            if (arrival?.chargingRequired == true) "CHARGING REQUIRED" else if (arrival == null) "COLLECTING AVG DATA" else "FROM AVG POWER")
+            if (arrival?.chargingRequired == true) "CHARGING REQUIRED" else if (arrival == null) "AWAITING VEHICLE DATA" else "CRUISE ESTIMATE")
 
     }
 
@@ -929,10 +945,7 @@ class IviDashboardView(context: Context) : View(context) {
         drawLocationLeaf(canvas, left + 34f, top + 38f)
         drawText(canvas, "Energy Consumption", left + 58f, top + 37f, 16f, TEXT_PRIMARY, true)
 
-        val averageSpeed = if (tripElapsedSeconds > 0f) tripDistanceKm / (tripElapsedSeconds / 3600f) else 0f
-        val averageDisplay = if (averageSpeed > 2f) {
-            averagePowerKw?.let { (it / averageSpeed * 100f).coerceAtLeast(0f) }
-        } else null
+        val averageDisplay = tripAccumulator.averageConsumption
         val currentDisplay = speedState.speedKmh?.takeIf { it > 2f }?.let {
             (currentEstimatedPowerKw / it * 100f).coerceAtLeast(0f)
         }
@@ -1252,7 +1265,7 @@ class IviDashboardView(context: Context) : View(context) {
         val arrival = arrivalEstimate()
         drawInfoCard(canvas, width - cardWidth - 24f, cardTop + 154f, cardWidth, 88f,
             "ARRIVAL BATTERY", arrival?.let { "${it.batteryPercent.roundToInt()}%" } ?: "--%",
-            if (arrival?.chargingRequired == true) "CHARGING REQUIRED" else if (arrival == null) "COLLECTING AVG DATA" else "FROM AVG POWER")
+            if (arrival?.chargingRequired == true) "CHARGING REQUIRED" else if (arrival == null) "AWAITING VEHICLE DATA" else "CRUISE ESTIMATE")
     }
 
     private fun gaugeRadius(height: Float): Float = min(136f, (height - NAV_HEIGHT - 370f) / 2f).coerceAtLeast(40f)

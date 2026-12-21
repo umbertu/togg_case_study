@@ -1,0 +1,37 @@
+﻿{
+    "recordedAtUtc":  "2026-12-21T19:29:33.9210454Z",
+    "python":  {
+                   "contract":  {
+                                    "skipped":  0,
+                                    "errors":  0,
+                                    "tests":  44,
+                                    "failures":  0
+                                },
+                   "integration":  {
+                                       "skipped":  0,
+                                       "errors":  0,
+                                       "tests":  15,
+                                       "failures":  0
+                                   },
+                   "unit":  {
+                                "skipped":  0,
+                                "errors":  0,
+                                "tests":  46,
+                                "failures":  0
+                            }
+               },
+    "jvmUnit":  {
+                    "suite":  "com.togg.trux.vehicle.TripEnergyEstimatorTest",
+                    "errors":  0,
+                    "tests":  12,
+                    "failures":  0
+                },
+    "nativeHostUnit":  {
+                           "suite":  "VehiclePropertyProviderUnit",
+                           "errors":  0,
+                           "tests":  6,
+                           "failures":  0
+                       },
+    "automatedE2eTests":  0,
+    "runtimeAcceptance":  "Manual/reproducible emulator checks, recorded separately from automated unit tests"
+}

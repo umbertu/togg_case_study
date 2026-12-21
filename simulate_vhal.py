@@ -29,7 +29,8 @@ def simulator_from_args(args, capacity_kwh=88.5):
 
 def state_record(state):
     return {**asdict(state), "battery_percent": state.battery_percent,
-            "range_km": state.range_km, "gear": state.gear}
+            "range_km": state.range_km, "gear": state.gear, "power_kw": state.power_kw,
+            "current_consumption_kwh_per_100km": state.current_consumption}
 
 
 def snapshot_report(simulator, publisher, inspection):
@@ -85,6 +86,8 @@ def run_window(args, publisher):
             f"Speed: {state.speed_kmh:.1f} km/h     Gear: {'P (synthetic)' if inspection.get() else state.gear}\n"
             f"Charge: {state.battery_percent:.2f}%     Energy: {state.energy_kwh:.3f} kWh\n"
             f"Range: {state.range_km:.2f} km     Distance: {state.distance_km:.3f} km\n"
+            f"Power: {state.power_kw:.2f} kW     Consumption: "
+            f"{f'{state.current_consumption:.2f}' if state.current_consumption is not None else '--'} kWh/100 km\n"
             f"Model time: {state.elapsed_seconds:.1f} s"
         )
 
@@ -199,7 +202,7 @@ def run_window(args, publisher):
 
     for row, (label, key) in enumerate((
         ("Target pack capacity (kWh)", "capacity"), ("Initial charge (%)", "charge"),
-        ("Consumption (kWh/100 km)", "consumption"), ("Time scale (x)", "scale"),
+        ("Road load at 90 (kWh/100 km)", "consumption"), ("Time scale (x)", "scale"),
     ), start=3):
         ttk.Label(frame, text=label).grid(row=row, column=0, sticky="w", pady=4)
         ttk.Entry(frame, textvariable=fields[key], width=16,

@@ -1,0 +1,8 @@
+﻿{
+    "average-high":  [
+                         "Vehicle speed 160 kilometers per hour, gear P, current consumption 46.4 kWh per 100 km, average consumption 46.9 kWh per 100 km, arrival battery 0.0 percent"
+                     ],
+    "average-low":  [
+                        "Vehicle speed 60 kilometers per hour, gear P, current consumption 14.7 kWh per 100 km, average consumption 44.1 kWh per 100 km, arrival battery 36.7 percent"
+                    ]
+}

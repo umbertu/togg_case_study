@@ -11,6 +11,7 @@ LAUNCHER = ANDROID / "custom-launcher"
 SYSTEMUI = ANDROID / "custom-systemui"
 
 
+@pytest.mark.contract
 def test_launcher_declares_home_default_and_car_dock():
     manifest = (LAUNCHER / "AndroidManifest.xml").read_text()
 
@@ -20,6 +21,7 @@ def test_launcher_declares_home_default_and_car_dock():
     assert 'Theme.DeviceDefault.NoActionBar' in manifest
 
 
+@pytest.mark.contract
 def test_launcher_build_replaces_stock_launchers():
     build = (LAUNCHER / "Android.bp").read_text()
 
@@ -27,6 +29,7 @@ def test_launcher_build_replaces_stock_launchers():
     assert 'overrides: ["Launcher3", "CarLauncher"]' in build
 
 
+@pytest.mark.contract
 def test_launcher_has_vehicle_monitor_entry():
     activity = (LAUNCHER / "TruXLauncherActivity.kt").read_text()
     policy = (LAUNCHER / "LauncherPolicy.kt").read_text()
@@ -41,6 +44,7 @@ def test_launcher_has_vehicle_monitor_entry():
     assert 'android.intent.category.LAUNCHER' in (LAUNCHER / "AndroidManifest.xml").read_text()
 
 
+@pytest.mark.contract
 def test_systemui_is_an_aosp_module_and_has_source():
     build = (SYSTEMUI / "Android.bp").read_text()
     activity = (SYSTEMUI / "TruXSystemUIActivity.kt").read_text()
@@ -50,6 +54,7 @@ def test_systemui_is_an_aosp_module_and_has_source():
     assert 'TruX SystemUI' in activity
 
 
+@pytest.mark.contract
 def test_target_overlay_requests_trux_systemui():
     overlay = (SYSTEMUI / "SystemUIOverlay.mk").read_text()
 
@@ -58,6 +63,7 @@ def test_target_overlay_requests_trux_systemui():
     assert "overrides:" not in (SYSTEMUI / "Android.bp").read_text()
 
 
+@pytest.mark.contract
 def test_car_service_overlay_disables_only_sample_user_notice():
     configuration = SYSTEMUI / "overlay/packages/services/Car/service/res/values/config.xml"
     resources = ET.parse(configuration).getroot()
@@ -69,6 +75,7 @@ def test_car_service_overlay_disables_only_sample_user_notice():
     assert notice.text in (None, "")
 
 
+@pytest.mark.contract
 def test_native_seat_group_registers_hvac_on_controller_lifecycle():
     controller = (SYSTEMUI / "TruXSeatControlsController.java").read_text()
     view = (SYSTEMUI / "TruXSeatControlsView.java").read_text()
@@ -82,6 +89,7 @@ def test_native_seat_group_registers_hvac_on_controller_lifecycle():
     assert "@ClassKey(TruXSeatControlsController.class)" in binding
 
 
+@pytest.mark.integration
 def test_native_seat_overlay_preserves_dock_and_binds_vhal_areas(tmp_path):
     generator = runpy.run_path(str(SYSTEMUI / "integrate_seat_controls.py"))
     android = generator["ANDROID"]
@@ -111,6 +119,7 @@ def test_native_seat_overlay_preserves_dock_and_binds_vhal_areas(tmp_path):
     assert "SeatTemperatureLevelButton" not in source.read_text()
 
 
+@pytest.mark.integration
 def test_native_seat_overlay_rejects_unknown_layout(tmp_path):
     generator = runpy.run_path(str(SYSTEMUI / "integrate_seat_controls.py"))
     source = tmp_path / "source.xml"

@@ -1,5 +1,9 @@
 from pathlib import Path
 
+import pytest
+
+pytestmark = pytest.mark.contract
+
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "android" / "vehicle-signal-monitor"
@@ -288,10 +292,12 @@ def test_map_marker_uses_projected_road_heading_and_battery_icon():
 def test_cruise_eta_is_not_based_on_low_speed_simulation_average():
     dashboard = (APP / "IviDashboardView.kt").read_text()
     eta = dashboard.split("private fun estimatedTripDuration()", 1)[1].split("private fun arrivalEstimate()", 1)[0]
+    forecast = dashboard.split("private fun forecastCruiseSpeed()", 1)[1].split("private fun estimatedTripDuration()", 1)[0]
 
-    assert "MODE_ECO -> 90f" in eta
-    assert "MODE_SPORT -> 105f" in eta
-    assert "else -> 98f" in eta
+    assert "MODE_ECO -> 90f" in forecast
+    assert "MODE_SPORT -> 105f" in forecast
+    assert "else -> 98f" in forecast
+    assert "forecastCruiseSpeed()" in eta
     assert "remainingKm / cruiseSpeed" in eta
     assert "observedSpeed" not in eta
     assert "top + 59f, 16f" in dashboard

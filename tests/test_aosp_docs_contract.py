@@ -3,6 +3,11 @@ from zipfile import ZipFile
 import json
 import re
 import xml.etree.ElementTree as ET
+from urllib.parse import unquote, urlsplit
+
+import pytest
+
+pytestmark = pytest.mark.contract
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,13 +64,12 @@ def test_presentation_and_handoff_artifacts_exist():
 
 
 def test_delivered_sdk_image_is_documented_as_prebuilt_package():
-    archive = ROOT / "sdk_image" / "sdk-repo-linux-system-images.zip"
     handoff = (ROOT / "docs" / "AAOS_HANDOFF.md").read_text()
 
-    assert archive.is_file()
-    assert archive.stat().st_size > 900_000_000
+    assert "sdk-repo-linux-system-images.zip" in handoff
     assert "prebuilt Android 16 / API 36 automotive emulator package" in handoff
     assert "not an AOSP source checkout" in handoff
+    assert "sdk_image/" in (ROOT / ".gitignore").read_text()
 
 
 def test_source_manifest_pins_the_upstream_projects():
@@ -116,3 +120,36 @@ def test_coupled_simulator_evidence_matches_the_live_vhal_fixture():
     for state in automatic["history"]:
         expected = state["energy_kwh"] / state["consumption_kwh_per_100km"] * 100
         assert abs(state["range_km"] - expected) < 1e-8
+
+
+def test_author_screenshots_are_present_and_linked_in_gallery():
+    gallery = (ROOT / "docs/UI_GALLERY.md").read_text(encoding="utf-8")
+    names = (
+        "dashboard-live.png", "vhal-simulator.png", "camera-360.png",
+        "camera-front.png", "camera-right.png", "camera-rear.png", "camera-left.png",
+        "mode-eco.png", "mode-normal.png", "mode-sport.png",
+        "seat-heating-on.png", "seat-heating-off.png",
+    )
+    for name in names:
+        assert f"screenshots/{name}" in gallery
+        assert (ROOT / "docs/screenshots" / name).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert "docs/screenshots/dashboard-live.png" in README
+    assert "What we implemented and verified" in README
+
+
+def test_overview_and_gallery_relative_links_and_anchors_resolve():
+    for document in (ROOT / "README.md", ROOT / "docs/UI_GALLERY.md"):
+        text = document.read_text(encoding="utf-8")
+        targets = re.findall(r"!?\[[^\]]*\]\(([^)]+)\)", text)
+        targets += re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', text)
+        for target in targets:
+            parsed = urlsplit(target)
+            if parsed.scheme or parsed.netloc:
+                continue
+            path = (document.parent / unquote(parsed.path)).resolve() if parsed.path else document
+            assert path.is_relative_to(ROOT), target
+            assert path.exists(), f"{document.name}: missing {target}"
+            if parsed.fragment and path.suffix == ".md":
+                headings = re.findall(r"^#{1,6}\s+(.+)$", path.read_text(encoding="utf-8"), re.MULTILINE)
+                slugs = {re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-") for heading in headings}
+                assert unquote(parsed.fragment) in slugs, f"{document.name}: missing anchor {target}"

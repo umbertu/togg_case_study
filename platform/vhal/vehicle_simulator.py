@@ -72,6 +72,17 @@ class EVState:
     consumption_kwh_per_100km: float
     distance_km: float
     elapsed_seconds: float
+    auxiliary_power_kw: float = 0.8
+
+    @property
+    def power_kw(self) -> float:
+        if self.energy_kwh <= 0:
+            return 0.0
+        return cruise_power_kw(self.speed_kmh, self.consumption_kwh_per_100km, self.auxiliary_power_kw)
+
+    @property
+    def current_consumption(self) -> float | None:
+        return self.power_kw / self.speed_kmh * 100 if self.speed_kmh > 2 else None
 
     @property
     def battery_percent(self) -> float:
@@ -79,7 +90,11 @@ class EVState:
 
     @property
     def range_km(self) -> float:
-        return self.energy_kwh / self.consumption_kwh_per_100km * 100.0
+        forecast_speed = self.speed_kmh if self.speed_kmh > 2 else 90.0
+        consumption = cruise_power_kw(
+            forecast_speed, self.consumption_kwh_per_100km, self.auxiliary_power_kw
+        ) / forecast_speed * 100.0
+        return self.energy_kwh / consumption * 100.0
 
     @property
     def gear(self) -> str:
@@ -120,8 +135,7 @@ class EVSimulator:
     def advance(self, seconds: float) -> EVState:
         self._validate_range(seconds, 0, 86400, "Step duration")
         distance = self._speed.snapshot().value * seconds / 3600.0
-        requested_energy = distance * self._consumption / 100.0
-        requested_energy += self._idle_power_kw * seconds / 3600.0
+        requested_energy = self.snapshot().power_kw * seconds / 3600.0
         fraction = min(1.0, self._energy_kwh / requested_energy) if requested_energy else 1.0
         self._distance_km += distance * fraction
         self._energy_kwh = max(0.0, self._energy_kwh - requested_energy)
@@ -138,7 +152,16 @@ class EVSimulator:
             consumption_kwh_per_100km=self._consumption,
             distance_km=self._distance_km,
             elapsed_seconds=self._elapsed_seconds,
+            auxiliary_power_kw=self._idle_power_kw,
         )
+
+
+def cruise_power_kw(speed_kmh: float, reference_consumption: float = 20, auxiliary_kw: float = 0.8) -> float:
+    VehicleSimulator._validate_speed(speed_kmh)
+    EVSimulator._validate_range(reference_consumption, 1, 100, "Reference consumption")
+    EVSimulator._validate_range(auxiliary_kw, 0, 20, "Auxiliary power")
+    driving_consumption = reference_consumption * (0.4 + 0.6 * (speed_kmh / 90.0) ** 2)
+    return auxiliary_kw + driving_consumption * speed_kmh / 100.0
 
 
 def automatic_speed_at(seconds: float) -> float:

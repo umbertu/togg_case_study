@@ -15,6 +15,7 @@ BATTERY_LEVEL = 0x11600309
 RANGE_REMAINING = 0x11600308
 GEAR_SELECTION = 0x11400400
 VEHICLE_SPEED = 0x11600207
+BATTERY_CHARGE_RATE = 0x1160030C
 
 
 class AdbVehiclePublisher:
@@ -83,7 +84,8 @@ class AdbVehiclePublisher:
         return self._adb(
             "shell", "dumpsys", VEHICLE_SERVICE, "--get",
             *(hex(property_id) for property_id in (
-                BATTERY_CAPACITY, BATTERY_LEVEL, RANGE_REMAINING, VEHICLE_SPEED, GEAR_SELECTION,
+                BATTERY_CAPACITY, BATTERY_LEVEL, RANGE_REMAINING, BATTERY_CHARGE_RATE,
+                VEHICLE_SPEED, GEAR_SELECTION,
             )),
         )
 
@@ -95,6 +97,7 @@ class AdbVehiclePublisher:
             (state.capacity_kwh, 1, 250),
             (state.energy_kwh, 0, state.capacity_kwh),
             (state.consumption_kwh_per_100km, 1, 100),
+            (state.auxiliary_power_kw, 0, 20),
         )
         if any(not math.isfinite(value) or not minimum <= value <= maximum
                for value, minimum, maximum in limits):
@@ -104,6 +107,7 @@ class AdbVehiclePublisher:
         properties = [
             (BATTERY_LEVEL, "-f", state.energy_kwh * 1000),
             (RANGE_REMAINING, "-f", state.range_km * 1000),
+            (BATTERY_CHARGE_RATE, "-f", -state.power_kw * 1_000_000),
             (GEAR_SELECTION, "-i", 4 if display_inspection or state.gear == "P" else 8),
             (VEHICLE_SPEED, "-f", state.speed_kmh / 3.6),
         ]

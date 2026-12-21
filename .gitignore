@@ -12,7 +12,7 @@ local.properties
 secrets.properties
 
 # Local emulator captures and editor state
-dashboard*.png
+/dashboard*.png
 .vscode/
 /evidence/
 

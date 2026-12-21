@@ -22,6 +22,8 @@ class VehicleSignalRepository(
         val batteryPercent: Float? = null,
         val rangeKm: Float? = null,
         val simulated: Boolean = false,
+        val batteryCapacityKWh: Float? = null,
+        val batteryPowerKw: Float? = null,
     )
 
     fun interface StateListener {
@@ -40,6 +42,7 @@ class VehicleSignalRepository(
     private var currentBatteryWh: Float? = null
     private var fullBatteryWh: Float? = null
     private var remainingRangeKm: Float? = null
+    private var batteryPowerKw: Float? = null
 
     fun start() {
         if (started) return
@@ -128,6 +131,7 @@ class VehicleSignalRepository(
                 if (appContext.checkSelfPermission(CAR_ENERGY_PERMISSION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     add(EV_BATTERY_LEVEL_PROPERTY)
                     add(RANGE_REMAINING_PROPERTY)
+                    add(EV_BATTERY_CHARGE_RATE_PROPERTY)
                 }
             }
             for (propertyId in propertyIds) {
@@ -176,7 +180,7 @@ class VehicleSignalRepository(
         runCatching {
             val valueClass = value.javaClass
             val propertyId = valueClass.getMethod("getPropertyId").invoke(value) as? Int
-            val rawSpeed = valueClass.getMethod("getValue").invoke(value)
+            val rawSpeed = runCatching { valueClass.getMethod("getValue").invoke(value) }.getOrNull()
             when (propertyId) {
                 VEHICLE_SPEED_PROPERTY -> {
                     val speedMps = (rawSpeed as? Number)?.toFloat()?.takeIf {
@@ -193,6 +197,10 @@ class VehicleSignalRepository(
                 }
                 RANGE_REMAINING_PROPERTY -> {
                     remainingRangeKm = (rawSpeed as? Number)?.toFloat()?.takeIf { it.isFinite() && it >= 0f }?.div(1000f)
+                }
+                EV_BATTERY_CHARGE_RATE_PROPERTY -> {
+                    batteryPowerKw = (rawSpeed as? Number)?.toFloat()
+                        ?.takeIf { it.isFinite() }?.let { -it / 1_000_000f }
                 }
                 else -> return
             }
@@ -214,6 +222,8 @@ class VehicleSignalRepository(
                     fullBatteryWh?.takeIf { it > 0f }?.let { (current / it * 100f).coerceIn(0f, 100f) }
                 },
                 rangeKm = remainingRangeKm,
+                batteryCapacityKWh = fullBatteryWh?.div(1000f),
+                batteryPowerKw = batteryPowerKw,
             ),
         )
     }
@@ -265,12 +275,14 @@ class VehicleSignalRepository(
         private const val INFO_EV_BATTERY_CAPACITY_PROPERTY = 0x11600106
         private const val EV_BATTERY_LEVEL_PROPERTY = 0x11600309
         private const val RANGE_REMAINING_PROPERTY = 0x11600308
+        private const val EV_BATTERY_CHARGE_RATE_PROPERTY = 0x1160030C
         private const val GLOBAL_AREA = 0
         private const val CONTINUOUS_SAMPLE_RATE_HZ = 1f
         private val CONTINUOUS_PROPERTIES = setOf(
             VEHICLE_SPEED_PROPERTY,
             EV_BATTERY_LEVEL_PROPERTY,
             RANGE_REMAINING_PROPERTY,
+            EV_BATTERY_CHARGE_RATE_PROPERTY,
         )
         private const val CAR_ENERGY_PERMISSION = "android.car.permission.CAR_ENERGY"
     }

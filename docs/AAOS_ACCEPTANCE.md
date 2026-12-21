@@ -14,6 +14,12 @@ automatic profile, discharge and Android display evidence. This follow-up was
 tested as a platform-signed app update; the full-system image hash below still
 refers to the earlier base acceptance image, not the newer installed app.
 
+The latest source also includes the speed-dependent live-power/arrival model,
+formal test classification and the author's [complete UI gallery](UI_GALLERY.md).
+The [energy guide](VHAL_SIMULATOR.md#speed-dependent-energy-model) records matched
+60/160 km/h VHAL and actual app checks. Test results are classified in
+[TESTING.md](TESTING.md); saved screenshots are not counted as unit tests.
+
 ## Assignment Results
 
 | Task | Verified result |
@@ -86,7 +92,9 @@ Verified local checks:
 .\android\vehicle-signal-monitor\gradlew.bat -p android\vehicle-signal-monitor assembleDebug testDebugUnitTest
 ```
 
-Result: 53 Python tests passed; the monitor APK build and JVM tests passed.
+At this base-image acceptance checkpoint, 53 Python tests passed; the monitor
+APK build and JVM tests passed. For the later expanded suites and explicit
+unit/integration/contract classification, use [TESTING.md](TESTING.md).
 For source rebuilds, see [AAOS_SOURCE_BUILD.md](AAOS_SOURCE_BUILD.md). Build logs
 remain under `~/trux-evidence` on the authorized Cloud VM. Large images and raw
 logs are deliberately excluded from Git. Reconcile the documented upstream
