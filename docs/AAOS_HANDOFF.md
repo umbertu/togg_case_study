@@ -59,8 +59,8 @@ m emu_img_zip -j8
 	image generation completed successfully again; its durable log is
 	`~/trux-evidence/image-zip-build.log`.
 - The current ZIP includes live-by-default startup and the ADB provider bridge,
-	and has SHA-256
-	`1e230fcdf3246093cc53d5b26c62671ae7554c534ceba699a79c032cd55af010`.
+	plus the Launcher override fix, and has SHA-256
+	`2061ee486c61d7c81fadb4cc8f9f68f40652b2c394f5abb9947acc9870d40cb8`.
 	Its authenticated transfer to Windows has not yet been verified.
 - The pinned source manifest is saved at `~/trux-evidence/pinned-manifest.xml`.
 	It records upstream revisions, not the uncommitted product/provider changes;
@@ -77,9 +77,15 @@ m emu_img_zip -j8
 	Its log is `~/trux-evidence/qemu-ramdisk-emulator.log`. The SDK ZIP packages
 	the merged QEMU ramdisk under the name `ramdisk.img`.
 - Browser SSH file transfer failed authentication; normal shell access works.
-	GitHub push also failed because the active local identity is `turhanu_roche`,
-	not the repository owner. Do not change credentials or claim these follow-up
-	files are published. The patch was applied directly through the authorized shell.
+	GitHub authentication was subsequently completed as `umbertu`; integration
+	evidence and the ADB bridge were published in `2c3807f`, and the Launcher
+	override fix in `65440f7`. Existing corporate credentials were not removed.
+- TruXLauncher now overrides both `Launcher3` and `CarLauncher`. The focused
+	Launcher build, full product and image ZIP builds passed. Logs are
+	`~/trux-evidence/launcher-replacement-build.log`,
+	`~/trux-evidence/launcher-product-build.log` and
+	`~/trux-evidence/launcher-image-zip.log`. Persistent HOME still requires a
+	clean-image runtime check; the earlier native VHAL tests predate this change.
 
 Follow-up patches must not replay the initial integration:
 
@@ -134,6 +140,26 @@ stopped. Its host emulator reported a segmentation fault during shutdown.
 Runtime acceptance must resume on a fully booted integrated image, preferably
 on the local accelerated emulator once authenticated artifact transfer is fixed.
 Do not treat the successful native VHAL test as proof that the app UI ran.
+
+### Authenticated Transfer Preparation
+
+Portable Google Cloud CLI 596.0.1 is installed under
+`%LOCALAPPDATA%/trux-tools/google-cloud-sdk`, without changing the system PATH.
+The CLI runs, but browser authorization must complete before private IAP/SCP
+transfer. A working Google Cloud Console browser session does not automatically
+authenticate the CLI. Never copy passwords or tokens into chat, weaken SSH
+authentication, or publish the image to work around the transfer failure.
+
+After browser authorization, transfer the current image with the portable CLI:
+
+```powershell
+$gcloud = Join-Path $env:LOCALAPPDATA 'trux-tools/google-cloud-sdk/bin/gcloud.cmd'
+& $gcloud compute scp --project=project-329f3fbe-e002-41e8-92b --zone=us-central1-f --tunnel-through-iap --ssh-key-expire-after=1h 'umutberk_turhan@toggcasestudy01:/home/umutberk_turhan/aosp16/out/target/product/emulator_car64_x86_64/sdk-repo-linux-system-images.zip' './sdk_image/trux-aaos-integrated-system-images.zip'
+Get-FileHash ./sdk_image/trux-aaos-integrated-system-images.zip -Algorithm SHA256
+```
+
+Verify the hash above before extracting into a new directory and creating a
+separate AVD. Do not overwrite the earlier image or existing AVD userdata.
 
 ## Delivered SDK Image Evidence
 
