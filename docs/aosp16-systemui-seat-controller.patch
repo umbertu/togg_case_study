@@ -17,5 +17,5 @@
 +            bindTruXSeatControlsControllerFactory(
 +                    TruXSeatControlsController.Factory factory);
  
-        /** Injects HomeButtonController */
-        @Binds
+          /** Injects HomeButtonController */
+          @Binds
