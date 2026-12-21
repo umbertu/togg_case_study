@@ -6,6 +6,50 @@ Current verified results are in [AAOS_ACCEPTANCE.md](AAOS_ACCEPTANCE.md). The
 concrete Android 16 integration is below; subsequent sections are the generic
 porting checklist for other targets.
 
+## Prebuilt Emulator Image
+
+For a quick run without a full AOSP rebuild, download the
+[Android 16 Automotive emulator image](https://github.com/umbertu/togg_case_study/releases/download/aaos-main-fa2bf71/trux-aaos-main-fa2bf71-system-images.zip)
+and verify SHA-256:
+
+```text
+77da3b8ac6d108df4e5745cbd73f1738e2cef04adfc94b72969fa4b26267c990
+```
+
+The ZIP is an emulator SDK image, not a physical-device flash package. On
+Windows, install Android Emulator, platform-tools, and the Android 16
+Automotive system-image package through Android Studio SDK Manager. Then, from
+the repository root in PowerShell:
+
+```powershell
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
+$archive = Join-Path $env:TEMP 'trux-aaos-main-fa2bf71-system-images.zip'
+$expectedHash = '77da3b8ac6d108df4e5745cbd73f1738e2cef04adfc94b72969fa4b26267c990'
+$actualHash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($actualHash -ne $expectedHash) { throw "Image SHA-256 mismatch: $actualHash" }
+$imageRoot = Join-Path (Get-Location) 'sdk_image\trux-main-fa2bf71'
+Expand-Archive -LiteralPath $archive -DestinationPath $imageRoot
+$sysdir = (Resolve-Path (Join-Path $imageRoot 'x86_64')).Path
+$avdmanager = Join-Path $env:ANDROID_HOME 'cmdline-tools\latest\bin\avdmanager.bat'
+& $avdmanager create avd --name TruXAAOS_Main --package 'system-images;android-36;android-automotive;x86_64' --device automotive_1080p_landscape
+$emulator = Join-Path $env:ANDROID_HOME 'emulator\emulator.exe'
+& $emulator -avd TruXAAOS_Main -sysdir $sysdir -no-snapshot
+```
+
+In a second terminal, use the serial printed by `adb devices`:
+
+```powershell
+$serial = 'emulator-5554'
+adb -s $serial shell am start --user 10 -n com.togg.trux.vehicle/.MainActivity
+.\.venv\Scripts\python.exe simulate_vhal.py --serial $serial --root
+```
+
+The first command launches the dashboard; the simulator window initializes the
+VHAL fixture and publishes live signals. `sdk_image/` is local build/download
+storage and is intentionally not tracked by Git. For a reproducible source
+build rather than the prebuilt image, continue with the integration workflow
+below.
+
 ## Verified Android 16 Integration
 
 The tested source root is `~/aosp16`; the project clone is `~/trux_case_study`.

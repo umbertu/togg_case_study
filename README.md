@@ -15,6 +15,13 @@ repeatable vehicle signals through the real emulator VHAL.
 vehicle readings come through CarService. The energy and arrival figures are
 model-based estimates, not calibrated production-vehicle measurements.*
 
+## Run the Prebuilt Emulator Image
+
+Download the [Android 16 Automotive emulator image (941 MB)](https://github.com/umbertu/togg_case_study/releases/download/aaos-main-fa2bf71/trux-aaos-main-fa2bf71-system-images.zip).
+Its SHA-256 is `77da3b8ac6d108df4e5745cbd73f1738e2cef04adfc94b72969fa4b26267c990`.
+Follow the [Windows setup and run steps](docs/AAOS_SOURCE_BUILD.md#prebuilt-emulator-image).
+This is an emulator image, not firmware for a physical vehicle.
+
 ## Requirement Coverage
 
 | Requirement | What we implemented and verified | Visual or functional evidence |

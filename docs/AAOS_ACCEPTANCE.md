@@ -51,8 +51,10 @@ the manifest alone does not include local AOSP edits.
   source at `fada709`; the later `9bad526` commit changes README evidence only.
 - Image archive SHA-256:
   `77da3b8ac6d108df4e5745cbd73f1738e2cef04adfc94b72969fa4b26267c990`.
-- The archive is a local build artifact, not committed to Git. Its extracted
-  image directory is `sdk_image/integrated-main-9bad526/x86_64`.
+- The 941 MB archive is published as the
+  [aaos-main-fa2bf71 GitHub Release asset](https://github.com/umbertu/togg_case_study/releases/download/aaos-main-fa2bf71/trux-aaos-main-fa2bf71-system-images.zip).
+  It is not stored in Git history. Its extracted image directory is
+  `sdk_image/integrated-main-9bad526/x86_64`.
 - The image cold-booted on the `TruXAAOS_Delivery` Automotive profile using
   that directory as the emulator `-sysdir`. Existing AVD userdata was retained.
   The runtime fingerprint is
