@@ -1,0 +1,21 @@
+--- a/packages/apps/Car/SystemUI/src/com/android/systemui/car/systembar/CarSystemBarModule.java
++++ b/packages/apps/Car/SystemUI/src/com/android/systemui/car/systembar/CarSystemBarModule.java
+@@ -35,3 +35,4 @@
+ import com.android.systemui.car.hvac.HvacButtonController;
+ import com.android.systemui.car.hvac.TemperatureControlViewController;
++import com.android.systemui.car.hvac.TruXSeatControlsController;
+ import com.android.systemui.car.keyguard.KeyguardSystemBarPresenter;
+@@ -320,6 +321,13 @@
+     public abstract CarSystemBarElementController.Factory
+             bindTemperatureControlViewControllerFactory(
+                     TemperatureControlViewController.Factory factory);
++
++    @Binds
++    @IntoMap
++    @ClassKey(TruXSeatControlsController.class)
++    public abstract CarSystemBarElementController.Factory
++            bindTruXSeatControlsControllerFactory(
++                    TruXSeatControlsController.Factory factory);
+ 
+        /** Injects HomeButtonController */
+        @Binds

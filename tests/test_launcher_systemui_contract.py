@@ -52,6 +52,30 @@ def test_target_overlay_requests_trux_systemui():
     assert "overrides:" not in (SYSTEMUI / "Android.bp").read_text()
 
 
+def test_car_service_overlay_disables_only_sample_user_notice():
+    configuration = SYSTEMUI / "overlay/packages/services/Car/service/res/values/config.xml"
+    resources = ET.parse(configuration).getroot()
+    notice = resources.find("string[@name='config_userNoticeUiService']")
+
+    assert resources.tag == "resources"
+    assert len(resources) == 1
+    assert notice is not None
+    assert notice.text in (None, "")
+
+
+def test_native_seat_group_registers_hvac_on_controller_lifecycle():
+    controller = (SYSTEMUI / "TruXSeatControlsController.java").read_text()
+    view = (SYSTEMUI / "TruXSeatControlsView.java").read_text()
+    binding = (ROOT / "docs/aosp16-systemui-seat-controller.patch").read_text()
+
+    assert "mHvacController.registerHvacViews(mView)" in controller
+    assert "mHvacController.unregisterViews(mView)" in controller
+    assert "@AssistedFactory" in controller
+    assert "implements CarSystemBarElement" in view
+    assert "return TruXSeatControlsController.class" in view
+    assert "@ClassKey(TruXSeatControlsController.class)" in binding
+
+
 def test_native_seat_overlay_preserves_dock_and_binds_vhal_areas(tmp_path):
     generator = runpy.run_path(str(SYSTEMUI / "integrate_seat_controls.py"))
     android = generator["ANDROID"]
@@ -75,6 +99,8 @@ def test_native_seat_overlay_preserves_dock_and_binds_vhal_areas(tmp_path):
     seats = [element for element in root.iter() if element.tag.endswith("SeatTemperatureLevelButton")]
     assert [element.get(f"{{{systemui}}}hvacAreaId") for element in seats] == ["1", "16", "4", "64"]
     assert all(element.get(f"{{{systemui}}}seatTemperatureType") == "heating" for element in seats)
+    groups = root.findall(".//com.android.systemui.car.hvac.TruXSeatControlsView")
+    assert len(groups) == 2
     assert root.get(f"{{{android}}}background") == "#171C1F"
     assert "SeatTemperatureLevelButton" not in source.read_text()
 

@@ -10,7 +10,7 @@ ET.register_namespace("systemui", SYSTEMUI)
 
 
 def seat_controls(front_area: int, rear_area: int) -> ET.Element:
-    group = ET.Element("LinearLayout", {
+    group = ET.Element("com.android.systemui.car.hvac.TruXSeatControlsView", {
         f"{{{ANDROID}}}layout_width": "wrap_content",
         f"{{{ANDROID}}}layout_height": "match_parent",
         f"{{{ANDROID}}}orientation": "horizontal",
