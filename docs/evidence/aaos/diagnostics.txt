@@ -1,0 +1,2 @@
+﻿Android/sdk_car_x86_64/emulator_car64_x86_64:16/BP2A.250605.031.A2/eng.umutbe:userdebug/test-keys
+Enforcing

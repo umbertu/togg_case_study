@@ -34,40 +34,40 @@ The detailed gap document maps every PDF deliverable to code, tests, runtime evi
 - [Presentation rebuild instructions](docs/presentation/README.md)
 - [AAOS handoff and pending implementation checklist](docs/AAOS_HANDOFF.md)
 
-The presentation distinguishes verified local behavior from platform work that
-must resume when the AAOS source/build arrives. It explains the architecture,
-data flow, boot/SystemUI ownership, estimation assumptions and acceptance gates.
+The presentation explains the architecture and earlier implementation stages.
+For current source-build and runtime results, use the
+[verified acceptance report](docs/AAOS_ACCEPTANCE.md).
 
 ## Assignment Status
 
-| Requirement | Available Now | Still Required |
+| Requirement | Verified on the Android 16 Emulator | Scope |
 | --- | --- | --- |
-| 1. Custom AAOS, Launcher and SystemUI | Full Android 16 TruX product and native CarSystemUI seat overlay build successfully; integrated image ZIP generated | Boot the integrated image; verify persistent HOME, native controls and core SystemUI workflows |
-| 2. Boot-time system app | Platform-signed BootAgent included in successful product build; earlier writable-overlay locked-boot test passed | Validate clean-image boot, notification and restart behavior |
-| 3. Own VHAL integration | Provider built into AIDL emulator service; live ADB speed/gear accepted, invalid speed rejected with custom error and previous value preserved | Validate end-to-end app callbacks through CarService |
-| 4. VHAL-consuming app | Monitor builds with Android 16 boot-classpath APIs and now defaults to live readings | Demonstrate a live value from the project provider; test errors, disconnect and recovery |
-| 5. Repository documentation | Project and README are published on GitHub; supplied visual asset rights were confirmed by the user | Record exact manifest/build/runtime evidence and email the repository link and submission summary |
+| 1. Custom AAOS, Launcher and SystemUI | Source-built product boots; TruX HOME persists after reboot; native seat taps update four VHAL areas | Existing native SystemUI and safety policies are retained |
+| 2. Boot-time system app | System-partition BootAgent starts foreground at locked boot and again after reboot, with a notification | Platform-signed userdebug product |
+| 3. Own VHAL integration | Project C++ provider is in the AIDL emulator service; valid speed/gear work and invalid speed is rejected | Emulator source, not a physical CAN driver |
+| 4. VHAL-consuming app | Real app accessibility state and screenshot show live provider speed, including after reboot | Auto Drive disabled; driving restrictions preserved |
+| 5. Repository documentation | Pinned manifest, build/run/test instructions and curated runtime evidence are published | Submission email remains a separate manual step |
 
 The user reports building `sdk_car_x86_64-aosp_current-userdebug` from the
 `android16-release` manifest on a Google Cloud VM. The image reports build ID
 `BP2A.250605.031.A2` and fingerprint
 `Android/sdk_car_x86_64/emulator_car64_x86_64:16/BP2A.250605.031.A2/eng.umutbe:userdebug/test-keys`.
-It was booted on Windows from `sdk_image/sdk-repo-linux-system-images.zip`.
-Those earlier runtime checks used a writable emulator overlay. The new TruX
-source product builds successfully, but its clean-image runtime checks are pending.
-The exact pinned repo manifest was not captured.
-
-The pinned manifest has since been saved on the VM at
-`~/trux-evidence/pinned-manifest.xml`; exporting it is still pending. For the
-Android 16 integrated emulator, send live test signals with:
+The final integrated image is `sdk_image/trux-aaos-complete-system-images.zip`,
+SHA-256 `c83a1e33a94099e2aab812026dc50d9bdddae57d0aefbacf9501aa030e4bee52`.
+The earlier `sdk-repo-linux-system-images.zip` is not that final revision.
+See the [acceptance report](docs/AAOS_ACCEPTANCE.md) and
+[pinned source manifest](docs/aosp16-pinned-manifest.xml).
+For an explicitly synthetic speed-only display test on the configured emulator:
 
 ```powershell
-.\scripts\set_aaos_signals.ps1 -Serial emulator-5554 -Root -SpeedKmh 50 -Gear D
+.\scripts\set_aaos_signals.ps1 -Serial emulator-5580 -Root -SpeedKmh 50 -Gear P
 ```
 
 Use the serial shown by `adb devices`. This is an emulator-only test tool, not
 an alternative to installing the custom image. See the integration guide for
 the required ADB provider bridge patch and invalid-speed acceptance test.
+The P/50 pair is an independent emulator signal fixture, not a realistic vehicle
+state. D/50 correctly invokes AAOS driving restrictions for this activity.
 
 The reported Soong workaround removed the `opensourcerequest` license
 dependency from `external/conscrypt/apex/Android.bp`. Reconcile that license
@@ -85,7 +85,7 @@ android/
   vehicle-signal-monitor/  # VHAL-consuming application
   boot-system-app/         # Boot-time system app
   custom-launcher/         # HOME launcher replacement
-  custom-systemui/         # SystemUI integration placeholders
+  custom-systemui/         # Native SystemUI seat controller and trusted overlays
 platform/vhal/             # Property model and native contract
  tests/                    # Python unit tests
 ```

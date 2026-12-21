@@ -1,0 +1,8 @@
+﻿{
+    "BootCompleted":  "1",
+    "BeforeBootId":  "199c8a04-30cd-46ad-be43-5fe414a1daf4",
+    "AfterBootId":  "50b218ea-7f94-490b-81c9-a0e3550dd90a",
+    "User":  "10",
+    "Home":  "priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true com.togg.trux.launcher/.TruXLauncherActivity",
+    "BootAgentForeground":  true
+}

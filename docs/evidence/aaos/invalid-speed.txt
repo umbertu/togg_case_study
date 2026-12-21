@@ -1,0 +1,2 @@
+﻿failed to set property: VehiclePropValue{timestamp: 0, areaId: 0, prop: 291504647, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [-1.000000], int64Values: [], byteValues: [], stringValue: }}, error: invalid TruX vehicle speed: INVALID_ARG
+

@@ -1,5 +1,8 @@
 from pathlib import Path
 from zipfile import ZipFile
+import json
+import re
+import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,3 +66,26 @@ def test_delivered_sdk_image_is_documented_as_prebuilt_package():
     assert archive.stat().st_size > 900_000_000
     assert "prebuilt Android 16 / API 36 automotive emulator package" in handoff
     assert "not an AOSP source checkout" in handoff
+
+
+def test_source_manifest_pins_the_upstream_projects():
+    manifest = ET.parse(ROOT / "docs/aosp16-pinned-manifest.xml").getroot()
+    projects = manifest.findall("project")
+
+    assert len(projects) > 900
+    assert all(re.fullmatch(r"[0-9a-f]{40}", project.get("revision", "")) for project in projects)
+
+
+def test_integrated_acceptance_records_real_reboot_and_provider_rejection():
+    evidence = ROOT / "docs/evidence/aaos"
+    reboot = json.loads((evidence / "reboot-acceptance.json").read_text(encoding="utf-8-sig"))
+
+    assert reboot["BootCompleted"] == "1"
+    assert reboot["BeforeBootId"] != reboot["AfterBootId"]
+    assert "com.togg.trux.launcher/.TruXLauncherActivity" in reboot["Home"]
+    assert reboot["BootAgentForeground"] is True
+    assert "invalid TruX vehicle speed: INVALID_ARG" in (
+        evidence / "invalid-speed.txt"
+    ).read_text(encoding="utf-8-sig")
+    for image in ("home.png", "live-50.png"):
+        assert (evidence / image).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")

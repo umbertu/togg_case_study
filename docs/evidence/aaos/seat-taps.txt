@@ -1,0 +1,6 @@
+﻿1-0: VehiclePropValue{timestamp: 89084879342, areaId: 1, prop: 356517131, status: AVAILABLE, value: RawPropValues{int32Values: [1], floatValues: [], int64Values: [], byteValues: [], stringValue: }}
+1-1: VehiclePropValue{timestamp: 89508143134, areaId: 4, prop: 356517131, status: AVAILABLE, value: RawPropValues{int32Values: [1], floatValues: [], int64Values: [], byteValues: [], stringValue: }}
+1-2: VehiclePropValue{timestamp: 89323512237, areaId: 16, prop: 356517131, status: AVAILABLE, value: RawPropValues{int32Values: [1], floatValues: [], int64Values: [], byteValues: [], stringValue: }}
+1-3: VehiclePropValue{timestamp: 89723130077, areaId: 64, prop: 356517131, status: AVAILABLE, value: RawPropValues{int32Values: [1], floatValues: [], int64Values: [], byteValues: [], stringValue: }}
+1-4: VehiclePropValue{timestamp: 4228758559, areaId: 32, prop: 356517131, status: AVAILABLE, value: RawPropValues{int32Values: [0], floatValues: [], int64Values: [], byteValues: [], stringValue: }}
+

@@ -1,0 +1,7 @@
+﻿Set property: VehiclePropValue{timestamp: 0, areaId: 0, prop: 291504647, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [13.888889], int64Values: [], byteValues: [], stringValue: }}
+
+Set property: VehiclePropValue{timestamp: 0, areaId: 0, prop: 289408000, status: AVAILABLE, value: RawPropValues{int32Values: [4], floatValues: [], int64Values: [], byteValues: [], stringValue: }}
+
+1: VehiclePropValue{timestamp: 104406518332, areaId: 0, prop: 291504647, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [13.888889], int64Values: [], byteValues: [], stringValue: }}
+2: VehiclePropValue{timestamp: 104203032197, areaId: 0, prop: 289408000, status: AVAILABLE, value: RawPropValues{int32Values: [4], floatValues: [], int64Values: [], byteValues: [], stringValue: }}
+

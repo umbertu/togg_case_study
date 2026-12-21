@@ -1,5 +1,12 @@
 # AAOS Handoff and Remaining Work
 
+**Current status:** the source-built product, native seat controls, provider-to-app
+speed updates, persistent HOME and locked-boot foreground service passed runtime
+acceptance on the accelerated local emulator. See
+[AAOS_ACCEPTANCE.md](AAOS_ACCEPTANCE.md) for the final image hash, screenshots,
+pinned manifest and commands. The dated checkpoints below are historical;
+their former transfer/framework blockers have been resolved.
+
 See [ASSIGNMENT_GAP_ANALYSIS.md](../ASSIGNMENT_GAP_ANALYSIS.md) for the PDF requirement matrix and complete open-point checklist.
 
 See [AAOS_SOURCE_BUILD.md](AAOS_SOURCE_BUILD.md) for the source-checkout, image-build and evidence workflow. Run `scripts/verify_aaos_target.ps1` against a booted source-built target to collect runtime evidence.

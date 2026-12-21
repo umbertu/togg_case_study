@@ -1,16 +1,19 @@
 # Assignment Gap Analysis
 
-This document evaluates [20240801_Togg_TruX_Technical_TestAssignment_AOSP_Android_Platform_Engineer_v1.0 2.pdf](20240801_Togg_TruX_Technical_TestAssignment_AOSP_Android_Platform_Engineer_v1.0%202.pdf) against the repository.
+This document evaluates the privately supplied TruX technical assignment against
+the repository. The restricted assignment PDF is not published with the project.
 
 ## Deliverable status
 
+Current acceptance and screenshots: [AAOS_ACCEPTANCE.md](docs/AAOS_ACCEPTANCE.md).
+
 | PDF requirement | Repository evidence | Status | Remaining acceptance gate |
 | --- | --- | --- | --- |
-| 1. Customized AOSP/AAOS with launcher and SystemUI | TruXLauncher and native CarSystemUI seat layout included in a successful Cloud product/image build | Source implemented; runtime pending | Boot integrated image, verify persistent HOME, native seat controls and core SystemUI workflows |
-| 2. System app active at boot | Platform-signed BootAgent included in product; earlier writable-overlay locked-boot foreground test passed | Source implemented; runtime pending | Verify locked boot, notification and restart in a clean source-built image |
-| 3. VHAL integration | Provider compiled into AIDL emulator service; live ADB speed and gear accepted; negative speed rejected with project-specific error and previous value retained | Native runtime verified; app callbacks pending | Confirm speed reaches CarService/app and subscriptions behave correctly |
-| 4. Android app consuming VHAL | Monitor builds against Android 16 boot-classpath API and defaults to live data; explicit-serial ADB speed/gear tool added | Source implemented; runtime pending | Demonstrate live provider reads and test unavailable/error/disconnect/reconnect behavior |
-| 5. Repository documentation | README, integration guide, handoff, presentation and tests are published; user confirmed visual asset redistribution rights | Implemented locally | Record exact pinned manifest/build evidence and email the repository link and submission summary |
+| 1. Customized AOSP/AAOS with launcher and SystemUI | Source-built image boots; custom HOME persists after reboot; native four-seat taps update VHAL | Verified | Production hardware validation is outside this emulator assignment |
+| 2. System app active at boot | Platform-signed system BootAgent starts foreground at locked boot and after real reboot | Verified | Production lifecycle soak testing remains hardening |
+| 3. VHAL integration | Project provider accepts live speed/gear, rejects negative speed and feeds the Android consumer | Verified | Real vehicle transports require hardware-specific integration |
+| 4. Android app consuming VHAL | Live speed is asserted from actual app accessibility state; reconnect after reboot verified | Verified | Full fault-injection coverage remains hardening |
+| 5. Repository documentation | Pinned manifest, reproducible integration instructions, screenshots and acceptance records published | Implemented | User sends submission email separately |
 
 The user reports the GCP checkout at `~/aosp16`, initialized from
 `android16-release`, with lunch target `sdk_car_x86_64-aosp_current-userdebug`.
@@ -19,8 +22,8 @@ The generated SDK image ZIP is present locally and boots with fingerprint
 The earlier locally booted archive is a stock target image with runtime overlay
 tests. The Cloud source tree now builds an integrated TruX product, native
 CarSystemUI and the AIDL VHAL provider successfully, and generated an integrated
-ZIP. Clean-image runtime validation and the pinned `repo manifest -r` output are
-still pending; see `docs/AAOS_HANDOFF.md` for build logs and acceptance boundaries.
+ZIP. The final product now has runtime acceptance evidence and a pinned
+987-project manifest in the repository; see `docs/AAOS_ACCEPTANCE.md`.
 
 The reported build workaround removed the `opensourcerequest` entry from
 `external/conscrypt/apex/Android.bp`. Resolve the missing license module or
@@ -35,7 +38,10 @@ restore the correct license metadata before distributing the image.
 - Build/run/test documentation: README and integration guides provide commands.
 - Rebuildability: standalone app and Python/VHAL contract are locally rebuildable.
 
-## Explicit open platform points
+## Historical Gap Checklist
+
+The checklist below records the earlier investigation and additional hardening
+ideas. It is not the current completion matrix; use the verified table above.
 
 ### Custom AAOS image and UI
 

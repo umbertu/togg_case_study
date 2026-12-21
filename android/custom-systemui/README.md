@@ -1,6 +1,8 @@
 # TruX SystemUI
 
-This module is an integration scaffold, not a drop-in replacement for the full AOSP SystemUI implementation.
+This directory contains the native Android 16 seat integration and a historical
+standalone scaffold. Only the native integration is used in the tested product;
+the scaffold is not a replacement for full AOSP SystemUI.
 
 A production replacement should preserve status bar, notifications, volume, keyguard, projection, HVAC, navigation, and system-dialog behavior. Use a fork or overlay of `frameworks/base/packages/SystemUI`, not a separate dialog app, for full platform integration.
 
@@ -57,7 +59,13 @@ passenger side binds 4 and 64. These were confirmed on the running emulator's
 The native widget writes VHAL through SystemUI's HvacController and updates
 from property callbacks, not app preferences. Confirm those areas and that
 HvacController registers the added HvacView descendants on your target before
-shipping. The generated overlay has not been built into a platform image here.
+shipping. The generated overlay is built into the tested product. Android 16
+requires `TruXSeatControlsView` and `TruXSeatControlsController` in native
+SystemUI's `src/com/android/systemui/car/hvac` directory, plus the Dagger factory
+binding in `docs/aosp16-systemui-seat-controller.patch`. The controller registers
+and unregisters descendant HVAC views as the system bar attaches and detaches.
+Without this lifecycle connection, the widgets render no initial icon and do
+not receive a property setter. All four native taps were verified against VHAL.
 
 ```text
 adb shell cmd car_service get-carpropertyconfig HVAC_SEAT_TEMPERATURE
