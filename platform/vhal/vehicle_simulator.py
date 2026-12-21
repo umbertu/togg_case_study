@@ -62,3 +62,91 @@ class VehicleSimulator:
 
     def stop(self) -> VehicleProperty:
         return self.set_speed(0.0)
+
+
+@dataclass(frozen=True)
+class EVState:
+    speed_kmh: float
+    capacity_kwh: float
+    energy_kwh: float
+    consumption_kwh_per_100km: float
+    distance_km: float
+    elapsed_seconds: float
+
+    @property
+    def battery_percent(self) -> float:
+        return self.energy_kwh / self.capacity_kwh * 100.0
+
+    @property
+    def range_km(self) -> float:
+        return self.energy_kwh / self.consumption_kwh_per_100km * 100.0
+
+    @property
+    def gear(self) -> str:
+        return "D" if self.speed_kmh > 0 else "P"
+
+
+class EVSimulator:
+    def __init__(
+        self,
+        capacity_kwh: float = 88.5,
+        battery_percent: float = 100.0,
+        consumption_kwh_per_100km: float = 20.0,
+        idle_power_kw: float = 0.8,
+    ) -> None:
+        self._validate_range(capacity_kwh, 1, 250, "Battery capacity")
+        self._validate_range(battery_percent, 0, 100, "Battery percentage")
+        self._validate_range(consumption_kwh_per_100km, 1, 100, "Consumption")
+        self._validate_range(idle_power_kw, 0, 20, "Idle power")
+        self._speed = VehicleSimulator()
+        self._capacity_kwh = float(capacity_kwh)
+        self._energy_kwh = capacity_kwh * battery_percent / 100.0
+        self._consumption = float(consumption_kwh_per_100km)
+        self._idle_power_kw = float(idle_power_kw)
+        self._distance_km = 0.0
+        self._elapsed_seconds = 0.0
+
+    @staticmethod
+    def _validate_range(value: float, minimum: float, maximum: float, name: str) -> None:
+        if not math.isfinite(value) or not minimum <= value <= maximum:
+            raise ValueError(f"{name} must be finite and between {minimum} and {maximum}")
+
+    def set_speed(self, speed_kmh: float) -> EVState:
+        if self._energy_kwh <= 0 and speed_kmh > 0:
+            raise ValueError("An empty battery cannot supply driving energy")
+        self._speed.set_speed(speed_kmh)
+        return self.snapshot()
+
+    def advance(self, seconds: float) -> EVState:
+        self._validate_range(seconds, 0, 86400, "Step duration")
+        distance = self._speed.snapshot().value * seconds / 3600.0
+        requested_energy = distance * self._consumption / 100.0
+        requested_energy += self._idle_power_kw * seconds / 3600.0
+        fraction = min(1.0, self._energy_kwh / requested_energy) if requested_energy else 1.0
+        self._distance_km += distance * fraction
+        self._energy_kwh = max(0.0, self._energy_kwh - requested_energy)
+        self._elapsed_seconds += seconds
+        if self._energy_kwh == 0:
+            self._speed.stop()
+        return self.snapshot()
+
+    def snapshot(self) -> EVState:
+        return EVState(
+            speed_kmh=self._speed.snapshot().value,
+            capacity_kwh=self._capacity_kwh,
+            energy_kwh=self._energy_kwh,
+            consumption_kwh_per_100km=self._consumption,
+            distance_km=self._distance_km,
+            elapsed_seconds=self._elapsed_seconds,
+        )
+
+
+def automatic_speed_at(seconds: float) -> float:
+    if not math.isfinite(seconds) or seconds < 0:
+        raise ValueError("Profile time must be finite and nonnegative")
+    phase = seconds % 60.0
+    points = ((0, 0), (10, 30), (25, 70), (40, 45), (55, 0), (60, 0))
+    for (start, start_speed), (end, end_speed) in zip(points, points[1:]):
+        if start <= phase <= end:
+            return start_speed + (end_speed - start_speed) * (phase - start) / (end - start)
+    return 0.0

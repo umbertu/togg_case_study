@@ -1,0 +1,16 @@
+{
+  "serial": "emulator-5580",
+  "displayInspection": false,
+  "model": {
+    "speed_kmh": 0.0,
+    "capacity_kwh": 150.0,
+    "energy_kwh": 120.0,
+    "consumption_kwh_per_100km": 20.0,
+    "distance_km": 0.0,
+    "elapsed_seconds": 0.0,
+    "battery_percent": 80.0,
+    "range_km": 600.0,
+    "gear": "P"
+  },
+  "vhalReadback": "1: VehiclePropValue{timestamp: 4614281236, areaId: 0, prop: 291504390, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [150000.000000], int64Values: [], byteValues: [], stringValue: }}\n2: VehiclePropValue{timestamp: 95088578434, areaId: 0, prop: 291504905, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [120000.000000], int64Values: [], byteValues: [], stringValue: }}\n3: VehiclePropValue{timestamp: 95101445897, areaId: 0, prop: 291504904, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [600000.000000], int64Values: [], byteValues: [], stringValue: }}\n4: VehiclePropValue{timestamp: 95401234435, areaId: 0, prop: 291504647, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [0.000000], int64Values: [], byteValues: [], stringValue: }}\n5: VehiclePropValue{timestamp: 95111286042, areaId: 0, prop: 289408000, status: AVAILABLE, value: RawPropValues{int32Values: [4], floatValues: [], int64Values: [], byteValues: [], stringValue: }}"
+}

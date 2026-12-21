@@ -455,7 +455,8 @@ class IviDashboardView(context: Context) : View(context) {
                 val widthDp = width / density
                 val centerX = widthDp / 2f
                 if (cameraPage) {
-                    if (y in 16f..64f && x in 20f..132f) {
+                    val backTop = cameraControlsTop(widthDp, heightDp)
+                    if (y in backTop..(backTop + 48f) && x in 20f..132f) {
                         closeCameraPage()
                     } else if (y in 610f..658f) {
                         val tabWidth = 112f
@@ -472,6 +473,11 @@ class IviDashboardView(context: Context) : View(context) {
                     return true
                 }
                 val cameraControlTop = if (widthDp > heightDp) REFERENCE_CONTROLS_TOP else MODE_SELECTOR_TOP
+                if (widthDp > heightDp && y in cameraControlTop..(cameraControlTop + 42f) &&
+                    x in 24f..246f) {
+                    if (x < 135f) returnToLive() else startAutomaticDrive()
+                    return true
+                }
                 if (y in cameraControlTop..(cameraControlTop + 42f) && x in (widthDp - 246f)..(widthDp - 24f)) {
                     cameraPage = true
                     updateContentDescription()
@@ -506,17 +512,17 @@ class IviDashboardView(context: Context) : View(context) {
                     }
                 }
 
-                val signalTop = if (widthDp > heightDp) REFERENCE_CONTROLS_TOP - 3f else TOP_SIGNAL_TOP
+                val signalTop = if (widthDp > heightDp) referenceSignalTop(heightDp) else TOP_SIGNAL_TOP
                 val signalHeight = if (widthDp > heightDp) 48f else TOP_SIGNAL_SIZE
                 if (y in signalTop..(signalTop + signalHeight)) {
-                    val leftSignalLeft = if (widthDp > heightDp) centerX - 230f else centerX - MODE_SELECTOR_WIDTH / 2f - 60f
-                    val rightSignalLeft = if (widthDp > heightDp) centerX + 182f else centerX + MODE_SELECTOR_WIDTH / 2f + 12f
-                    if (x in leftSignalLeft..(leftSignalLeft + TOP_SIGNAL_SIZE)) {
+                    val leftSignalLeft = if (widthDp > heightDp) centerX - referenceGaugeRadius(heightDp) - 48f else centerX - MODE_SELECTOR_WIDTH / 2f - 60f
+                    val rightSignalLeft = if (widthDp > heightDp) centerX + referenceGaugeRadius(heightDp) else centerX + MODE_SELECTOR_WIDTH / 2f + 12f
+                    if (x in leftSignalLeft..(leftSignalLeft + signalHeight)) {
                         turnSignalSide = if (turnSignalSide == -1) 0 else -1
                         invalidate()
                         return true
                     }
-                    if (x in rightSignalLeft..(rightSignalLeft + TOP_SIGNAL_SIZE)) {
+                    if (x in rightSignalLeft..(rightSignalLeft + signalHeight)) {
                         turnSignalSide = if (turnSignalSide == 1) 0 else 1
                         invalidate()
                         return true
@@ -736,9 +742,15 @@ class IviDashboardView(context: Context) : View(context) {
 
 
         val controlsTop = REFERENCE_CONTROLS_TOP
+        drawRoundRect(canvas, 24f, controlsTop, 246f, controlsTop + 42f, 4f, Color.argb(235, 9, 20, 29))
+        val sourceSegmentLeft = if (simulationMode) 135f else 24f
+        drawRoundRect(canvas, sourceSegmentLeft + 3f, controlsTop + 3f,
+            sourceSegmentLeft + 108f, controlsTop + 39f, 2f, modeAccent())
+        drawText(canvas, "LIVE VHAL", 79f, controlsTop + 28f, 12f,
+            if (simulationMode) TEXT_SECONDARY else BACKGROUND_TOP, true, Paint.Align.CENTER)
+        drawText(canvas, "DEMO", 190f, controlsTop + 28f, 12f,
+            if (simulationMode) BACKGROUND_TOP else TEXT_SECONDARY, true, Paint.Align.CENTER)
         drawRoundRect(canvas, width / 2f - 170f, controlsTop, width / 2f + 170f, controlsTop + 42f, 8f, Color.argb(235, 9, 20, 29))
-        drawTurnSignalButton(canvas, width / 2f - 230f, controlsTop - 3f, leftSignal = true)
-        drawTurnSignalButton(canvas, width / 2f + 182f, controlsTop - 3f, leftSignal = false)
         listOf(MODE_ECO, MODE_NORMAL, MODE_SPORT).forEachIndexed { index, mode ->
             val segmentLeft = width / 2f - 168f + index * 112f
             val active = driveMode == mode
@@ -753,9 +765,12 @@ class IviDashboardView(context: Context) : View(context) {
         drawReferenceRouteHeader(canvas, width, routeTop)
 
         val gaugeCenterX = width / 2f
-        val gaugeCenterY = height * 0.43f
-        val radius = min(height * 0.24f, 150f)
+        val gaugeCenterY = referenceGaugeCenterY(height)
+        val radius = referenceGaugeRadius(height)
         drawGauge(canvas, gaugeCenterX, gaugeCenterY, radius)
+        val signalTop = referenceSignalTop(height)
+        drawTurnSignalButton(canvas, gaugeCenterX - radius - 48f, signalTop, leftSignal = true)
+        drawTurnSignalButton(canvas, gaugeCenterX + radius, signalTop, leftSignal = false)
 
         val cardWidth = min(235f, width * 0.22f)
         val cardTop = 140f
@@ -774,6 +789,16 @@ class IviDashboardView(context: Context) : View(context) {
             if (arrival?.chargingRequired == true) "CHARGING REQUIRED" else if (arrival == null) "COLLECTING AVG DATA" else "FROM AVG POWER")
 
     }
+
+    private fun referenceGaugeCenterY(height: Float): Float = height * 0.39f
+
+    private fun referenceGaugeRadius(height: Float): Float = min(height * 0.27f, 168f)
+
+    private fun referenceSignalTop(height: Float): Float =
+        referenceGaugeCenterY(height) - referenceGaugeRadius(height) * 0.72f - 24f
+
+    private fun cameraControlsTop(width: Float, height: Float): Float =
+        if (width > height) REFERENCE_CONTROLS_TOP else 16f
 
     private fun drawReferenceNavigationScene(canvas: Canvas, width: Float, height: Float) {
         drawRoundRect(canvas, 0f, 0f, width, height, 0f, Color.rgb(155, 202, 221))
@@ -905,19 +930,20 @@ class IviDashboardView(context: Context) : View(context) {
         drawText(canvas, "Energy Consumption", left + 58f, top + 37f, 16f, TEXT_PRIMARY, true)
 
         val averageSpeed = if (tripElapsedSeconds > 0f) tripDistanceKm / (tripElapsedSeconds / 3600f) else 0f
-        val efficiency = if (averageSpeed > 2f) (averagePowerKw ?: 0f) / averageSpeed else 0f
-        val averageDisplay = (efficiency * 100f).coerceAtLeast(0f)
-        val currentDisplay = if (speedState.speedKmh != null) {
-            (currentEstimatedPowerKw / speedState.speedKmh!!.coerceAtLeast(1f) * 100f).coerceAtLeast(0f)
-        } else 0f
+        val averageDisplay = if (averageSpeed > 2f) {
+            averagePowerKw?.let { (it / averageSpeed * 100f).coerceAtLeast(0f) }
+        } else null
+        val currentDisplay = speedState.speedKmh?.takeIf { it > 2f }?.let {
+            (currentEstimatedPowerKw / it * 100f).coerceAtLeast(0f)
+        }
 
         drawText(canvas, "Average:", left + 24f, top + 76f, 12f, TEXT_MUTED, true)
-        drawText(canvas, "${"%.1f".format(averageDisplay)}", left + 24f, top + 108f, 28f, TEXT_PRIMARY, true)
+        drawText(canvas, averageDisplay?.let { "%.1f".format(it) } ?: "--", left + 24f, top + 108f, 28f, TEXT_PRIMARY, true)
         drawText(canvas, "kWh/100km", left + 24f, top + 124f, 11f, TEXT_MUTED)
 
         val currentLeft = left + width * 0.54f
         drawText(canvas, "Current:", currentLeft, top + 76f, 12f, TEXT_MUTED, true)
-        drawText(canvas, "${"%.1f".format(currentDisplay)}", currentLeft, top + 108f, 28f, TEXT_PRIMARY, true)
+        drawText(canvas, currentDisplay?.let { "%.1f".format(it) } ?: "--", currentLeft, top + 108f, 28f, TEXT_PRIMARY, true)
         drawText(canvas, "kWh/100km", currentLeft, top + 124f, 11f, TEXT_MUTED)
     }
 
@@ -981,11 +1007,12 @@ class IviDashboardView(context: Context) : View(context) {
             drawCameraReferenceGrid(canvas, width, height)
             return
         }
-        drawRoundRect(canvas, 20f, 16f, 132f, 64f, 0f, PANEL_ALT)
-        drawText(canvas, "< BACK", 76f, 46f, 16f, TEXT_PRIMARY, true, Paint.Align.CENTER)
-        drawText(canvas, "CAMERAS / ${if (surroundView) "360\u00B0" else cameraDirection}", width / 2f, 47f, 22f, TEXT_PRIMARY, true, Paint.Align.CENTER)
-        toggLogo?.let { drawBitmapFit(canvas, it, RectF(width - 80f, 12f, width - 24f, 64f)) }
-        val top = 82f
+        val controlsTop = cameraControlsTop(width, height)
+        drawRoundRect(canvas, 20f, controlsTop, 132f, controlsTop + 48f, 0f, PANEL_ALT)
+        drawText(canvas, "< BACK", 76f, controlsTop + 30f, 16f, TEXT_PRIMARY, true, Paint.Align.CENTER)
+        drawText(canvas, "CAMERAS / ${if (surroundView) "360\u00B0" else cameraDirection}", width / 2f, controlsTop + 31f, 22f, TEXT_PRIMARY, true, Paint.Align.CENTER)
+        toggLogo?.let { drawBitmapFit(canvas, it, RectF(width - 80f, controlsTop - 4f, width - 24f, controlsTop + 48f)) }
+        val top = controlsTop + 66f
         val bottom = height - 88f
         val cameraBounds = RectF(width * 0.30f, top, width - 20f, bottom)
         val photo = if (cameraDirection == "REAR") cameraReference!! else sideReference!!
@@ -1033,12 +1060,13 @@ class IviDashboardView(context: Context) : View(context) {
     }
 
     private fun drawCameraReferenceGrid(canvas: Canvas, width: Float, height: Float) {
-        val top = 76f
+        val controlsTop = cameraControlsTop(width, height)
+        val top = controlsTop + 60f
         val bottom = height - 260f
-        drawRoundRect(canvas, 20f, 16f, 132f, 64f, 0f, PANEL_ALT)
-        drawText(canvas, "< BACK", 76f, 46f, 16f, TEXT_PRIMARY, true, Paint.Align.CENTER)
-        drawText(canvas, "CAMERAS / $cameraDirection", width / 2f, 46f, 22f, TEXT_PRIMARY, true, Paint.Align.CENTER)
-        toggLogo?.let { drawBitmapFit(canvas, it, RectF(width - 80f, 12f, width - 24f, 64f)) }
+        drawRoundRect(canvas, 20f, controlsTop, 132f, controlsTop + 48f, 0f, PANEL_ALT)
+        drawText(canvas, "< BACK", 76f, controlsTop + 30f, 16f, TEXT_PRIMARY, true, Paint.Align.CENTER)
+        drawText(canvas, "CAMERAS / $cameraDirection", width / 2f, controlsTop + 30f, 22f, TEXT_PRIMARY, true, Paint.Align.CENTER)
+        toggLogo?.let { drawBitmapFit(canvas, it, RectF(width - 80f, controlsTop - 4f, width - 24f, controlsTop + 48f)) }
 
         if (cameraDirection == "360" || surroundView) {
             drawBitmapCover(canvas, cameraSurround!!, RectF(20f, top, width - 20f, bottom))
@@ -1264,10 +1292,11 @@ class IviDashboardView(context: Context) : View(context) {
             return
         }
         drawBackground(canvas, width, height)
-        drawRoundRect(canvas, 20f, 16f, 132f, 64f, 4f, PANEL_ALT)
-        drawText(canvas, "< BACK", 76f, 46f, 16f, TEXT_PRIMARY, true, Paint.Align.CENTER)
-        drawText(canvas, "$cameraDirection CAMERA", width / 2f, 47f, 22f, TEXT_PRIMARY, true, Paint.Align.CENTER)
-        val top = 82f
+        val controlsTop = cameraControlsTop(width, height)
+        drawRoundRect(canvas, 20f, controlsTop, 132f, controlsTop + 48f, 4f, PANEL_ALT)
+        drawText(canvas, "< BACK", 76f, controlsTop + 30f, 16f, TEXT_PRIMARY, true, Paint.Align.CENTER)
+        drawText(canvas, "$cameraDirection CAMERA", width / 2f, controlsTop + 31f, 22f, TEXT_PRIMARY, true, Paint.Align.CENTER)
+        val top = controlsTop + 66f
         val bottom = height - 88f
         canvas.save()
         canvas.clipRect(20f, top, width - 20f, bottom)
@@ -1532,7 +1561,7 @@ class IviDashboardView(context: Context) : View(context) {
         private const val SIMULATION_TICK_MS = 1000L
         private const val UI_REFRESH_MS = 500L
         private const val TURN_SIGNAL_BLINK_MS = 500L
-        private const val TURN_SIGNAL_SWAP_MS = 5_000L
+        private const val TURN_SIGNAL_SWAP_MS = 10_000L
         private const val AUTO_CYCLE_SECONDS = 48f
         private const val AUTO_START_PHASE_SECONDS = 4f
         private const val ROUTE_AUTO_SWAP_SECONDS = 10f
@@ -1545,7 +1574,7 @@ class IviDashboardView(context: Context) : View(context) {
         private const val MODE_SELECTOR_HEIGHT = 42f
         private const val MODE_SELECTOR_WIDTH = 288f
         private const val MODE_SEGMENT_WIDTH = 96f
-        private const val REFERENCE_CONTROLS_TOP = 18f
+        private const val REFERENCE_CONTROLS_TOP = 88f
         private const val ROUTE_BANNER_TOP = 82f
         private const val MAP_TOP = 148f
         private const val ROUTE_BANNER_HEIGHT = 44f
@@ -1583,7 +1612,7 @@ class IviDashboardView(context: Context) : View(context) {
         private val TICK = Color.rgb(135, 155, 175)
         private val TICK_BRIGHT = Color.rgb(220, 235, 245)
         private val GEAR_ACTIVE = Color.rgb(255, 164, 91)
-        private val SIGNAL_ACTIVE = Color.rgb(40, 255, 110)
+        private val SIGNAL_ACTIVE = Color.rgb(255, 196, 0)
         private val WARNING = Color.rgb(248, 177, 91)
         private val TEXT_PRIMARY = Color.WHITE
         private val TEXT_SECONDARY = Color.rgb(220, 231, 240)

@@ -4,6 +4,16 @@ Verified on Windows with WHPX acceleration, Android Emulator 37.3.10 and the
 source-built `sdk_car_x86_64-aosp_current-userdebug` product. This is the current
 acceptance record; older handoff notes describe intermediate, superseded states.
 
+## Published UI and Simulator Follow-Up
+
+The subsequent app update raises/enlarges the gauge, exposes the Cameras and
+drive-mode controls, and adds explicit LIVE/DEMO selection. The new external
+simulator publishes coupled EV signals through real VHAL, rather than animating
+the app internally. See [VHAL_SIMULATOR.md](VHAL_SIMULATOR.md) for verified slider,
+automatic profile, discharge and Android display evidence. This follow-up was
+tested as a platform-signed app update; the full-system image hash below still
+refers to the earlier base acceptance image, not the newer installed app.
+
 ## Assignment Results
 
 | Task | Verified result |

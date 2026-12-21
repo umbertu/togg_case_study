@@ -1,0 +1,19 @@
+﻿{
+    "SideChanges":  [
+                        {
+                            "Side":  "Right",
+                            "Seconds":  1.49
+                        },
+                        {
+                            "Side":  "Left",
+                            "Seconds":  9.52
+                        },
+                        {
+                            "Side":  "Right",
+                            "Seconds":  19.02
+                        }
+                    ],
+    "FullSideIntervalSeconds":  9.5,
+    "YellowOnFrames":  27,
+    "BlinkOffFrames":  5
+}

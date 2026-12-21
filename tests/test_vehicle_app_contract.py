@@ -88,7 +88,8 @@ def test_ivi_dashboard_shows_live_signal_state_and_navigation():
     assert "drawAnimatedVehicle" not in dashboard
     assert "drawCarGlyph" not in dashboard
     assert "drawNavigation" not in dashboard
-    assert '"DEMO"' not in dashboard
+    assert '"DEMO"' in dashboard
+    assert '"LIVE VHAL"' in dashboard
     assert '"SIGNALS"' not in dashboard
     assert '"AUTO DRIVE"' in dashboard
     assert 'MODE_SPORT -> Color.rgb(255, 48, 48)' in dashboard
@@ -105,7 +106,7 @@ def test_android_bp_links_android_car():
     assert 'optional_uses_libs:' not in build
 
 
-def test_auto_drive_cycles_modes_every_ten_seconds_and_signals_every_five_seconds():
+def test_auto_drive_cycles_modes_and_signals_every_ten_seconds():
     dashboard = (APP / "IviDashboardView.kt").read_text()
     tick = dashboard.split("private fun updateAutomaticDrive()", 1)[1].split("private fun updateGearForSpeed()", 1)[0]
 
@@ -116,7 +117,7 @@ def test_auto_drive_cycles_modes_every_ten_seconds_and_signals_every_five_second
     assert "MODE_SPORT -> MODE_ECO" in tick
     assert "else -> MODE_NORMAL" in tick
     assert "nextAutomaticRouteSwapSeconds += ROUTE_AUTO_SWAP_SECONDS" in tick
-    assert 'TURN_SIGNAL_SWAP_MS = 5_000L' in dashboard
+    assert 'TURN_SIGNAL_SWAP_MS = 10_000L' in dashboard
     assert "routeReversed = !routeReversed" not in tick
     assert "simulatedDistanceKm = 0f" not in tick
     assert "Typeface.BOLD" in dashboard
@@ -160,9 +161,20 @@ def test_arrival_battery_and_camera_page_contract():
     assert "drawMapLocationDirection" not in dashboard
     assert "coerceAtMost(routeTop - 100f)" in landscape
     assert "val routeWidth = min(760f, width - 44f)" in route_panel
-    assert "val gaugeCenterY = height * 0.43f" in landscape
-    assert "val radius = min(height * 0.24f, 150f)" in landscape
-    assert "private const val REFERENCE_CONTROLS_TOP = 18f" in dashboard
+    assert "val gaugeCenterY = referenceGaugeCenterY(height)" in landscape
+    assert "val radius = referenceGaugeRadius(height)" in landscape
+    assert "val signalTop = referenceSignalTop(height)" in landscape
+    assert "referenceGaugeCenterY(height: Float): Float = height * 0.39f" in dashboard
+    assert "referenceGaugeRadius(height: Float): Float = min(height * 0.27f, 168f)" in dashboard
+    assert "gaugeCenterX - radius - 48f, signalTop, leftSignal = true" in landscape
+    assert "gaugeCenterX + radius, signalTop, leftSignal = false" in landscape
+    assert "private const val REFERENCE_CONTROLS_TOP = 88f" in dashboard
+    assert 'drawText(canvas, "LIVE VHAL"' in landscape
+    assert 'drawText(canvas, "DEMO"' in landscape
+    assert "if (x < 135f) returnToLive() else startAutomaticDrive()" in dashboard
+    assert "val backTop = cameraControlsTop(widthDp, heightDp)" in dashboard
+    assert "y in backTop..(backTop + 48f)" in dashboard
+    assert "val top = controlsTop + 60f" in dashboard
     assert "if (widthDp > heightDp) 112f else MODE_SEGMENT_WIDTH" in dashboard
     assert '"CHARGING REQUIRED"' in dashboard
     assert '"CAMERAS"' in dashboard
@@ -238,12 +250,27 @@ def test_control_layout_keeps_mode_signals_and_gear_separate():
     dashboard = (APP / "IviDashboardView.kt").read_text()
 
     assert "MODE_SELECTOR_TOP = 82f" in dashboard
-    assert "width / 2f - 230f" in dashboard
-    assert "width / 2f + 182f" in dashboard
+    assert "gaugeCenterX - radius - 48f" in dashboard
+    assert "gaugeCenterX + radius, signalTop" in dashboard
     assert "drawSpeedAdjustControls" not in dashboard
-    assert "TURN_SIGNAL_SWAP_MS = 5_000L" in dashboard
+    assert "TURN_SIGNAL_SWAP_MS = 10_000L" in dashboard
+    assert "SIGNAL_ACTIVE = Color.rgb(255, 196, 0)" in dashboard
+    assert "referenceSignalTop(heightDp)" in dashboard
+    assert "centerX - referenceGaugeRadius(heightDp) - 48f" in dashboard
+    assert "centerX + referenceGaugeRadius(heightDp)" in dashboard
     assert "for (index in 1..3)" in dashboard
     assert "separatorX, top + 3f, separatorX, top + 37f" in dashboard
+
+
+def test_stationary_consumption_is_not_divided_by_an_artificial_speed():
+    dashboard = (APP / "IviDashboardView.kt").read_text()
+    card = dashboard.split("private fun drawEnergyConsumptionCard", 1)[1].split(
+        "private fun drawLocationLeaf", 1
+    )[0]
+
+    assert "takeIf { it > 2f }" in card
+    assert "coerceAtLeast(1f)" not in card
+    assert 'currentDisplay?.let { "%.1f".format(it) } ?: "--"' in card
 
 
 def test_map_marker_uses_projected_road_heading_and_battery_icon():

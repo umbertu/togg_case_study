@@ -89,3 +89,30 @@ def test_integrated_acceptance_records_real_reboot_and_provider_rejection():
     ).read_text(encoding="utf-8-sig")
     for image in ("home.png", "live-50.png"):
         assert (evidence / image).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_coupled_simulator_evidence_matches_the_live_vhal_fixture():
+    evidence = ROOT / "docs/evidence/vhal-simulator"
+
+    def report(name):
+        return json.loads((evidence / name).read_text(encoding="utf-8-sig"))
+
+    initial = report("initial-state.json")
+    final = report("virtual-hour.json")
+    automatic = report("automatic-profile.json")
+    manual = report("manual-controls.json")
+    assert initial["displayInspection"] is False
+    assert initial["model"]["battery_percent"] == 80
+    assert initial["model"]["range_km"] == 600
+    assert final["displayInspection"] is True
+    assert final["model"]["capacity_kwh"] == initial["model"]["capacity_kwh"]
+    assert final["model"]["energy_kwh"] == 107.2
+    assert final["model"]["range_km"] == 536
+    assert "floatValues: [107200.000000]" in final["vhalReadback"]
+    assert "floatValues: [536000.000000]" in final["vhalReadback"]
+    assert {0, 30, 60} <= {round(state["speed_kmh"]) for state in manual["history"]}
+    assert len(automatic["history"]) >= 8
+    assert automatic["model"]["energy_kwh"] < initial["model"]["energy_kwh"]
+    for state in automatic["history"]:
+        expected = state["energy_kwh"] / state["consumption_kwh_per_100km"] * 100
+        assert abs(state["range_km"] - expected) < 1e-8

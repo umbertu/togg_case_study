@@ -1,0 +1,117 @@
+{
+  "serial": "emulator-5580",
+  "displayInspection": true,
+  "model": {
+    "speed_kmh": 0.0,
+    "capacity_kwh": 150.0,
+    "energy_kwh": 119.9716631293667,
+    "consumption_kwh_per_100km": 20.0,
+    "distance_km": 0.12777426583318932,
+    "elapsed_seconds": 12.519078600016655,
+    "battery_percent": 79.98110875291114,
+    "range_km": 599.8583156468335,
+    "gear": "P"
+  },
+  "vhalReadback": "1: VehiclePropValue{timestamp: 4614281236, areaId: 0, prop: 291504390, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [150000.000000], int64Values: [], byteValues: [], stringValue: }}\n2: VehiclePropValue{timestamp: 471001200140, areaId: 0, prop: 291504905, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [119971.664062], int64Values: [], byteValues: [], stringValue: }}\n3: VehiclePropValue{timestamp: 471001202166, areaId: 0, prop: 291504904, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [599858.312500], int64Values: [], byteValues: [], stringValue: }}\n4: VehiclePropValue{timestamp: 471001297881, areaId: 0, prop: 291504647, status: AVAILABLE, value: RawPropValues{int32Values: [], floatValues: [0.000000], int64Values: [], byteValues: [], stringValue: }}\n5: VehiclePropValue{timestamp: 470662890191, areaId: 0, prop: 289408000, status: AVAILABLE, value: RawPropValues{int32Values: [4], floatValues: [], int64Values: [], byteValues: [], stringValue: }}",
+  "history": [
+    {
+      "speed_kmh": 0.0,
+      "capacity_kwh": 150.0,
+      "energy_kwh": 120.0,
+      "consumption_kwh_per_100km": 20.0,
+      "distance_km": 0.0,
+      "elapsed_seconds": 0.0,
+      "battery_percent": 80.0,
+      "range_km": 600.0,
+      "gear": "P"
+    },
+    {
+      "speed_kmh": 60.0,
+      "capacity_kwh": 150.0,
+      "energy_kwh": 119.99918372088888,
+      "consumption_kwh_per_100km": 20.0,
+      "distance_km": 0.003826308333373163,
+      "elapsed_seconds": 0.22957850000238977,
+      "battery_percent": 79.99945581392592,
+      "range_km": 599.9959186044445,
+      "gear": "D"
+    },
+    {
+      "speed_kmh": 60.0,
+      "capacity_kwh": 150.0,
+      "energy_kwh": 119.99459341226662,
+      "consumption_kwh_per_100km": 20.0,
+      "distance_km": 0.02534338000017063,
+      "elapsed_seconds": 1.5206028000102378,
+      "battery_percent": 79.99639560817775,
+      "range_km": 599.9729670613332,
+      "gear": "D"
+    },
+    {
+      "speed_kmh": 60.0,
+      "capacity_kwh": 150.0,
+      "energy_kwh": 119.9784994755555,
+      "consumption_kwh_per_100km": 20.0,
+      "distance_km": 0.10078370833361987,
+      "elapsed_seconds": 6.047022500017192,
+      "battery_percent": 79.985666317037,
+      "range_km": 599.8924973777774,
+      "gear": "D"
+    },
+    {
+      "speed_kmh": 30.0,
+      "capacity_kwh": 150.0,
+      "energy_kwh": 119.97559338657778,
+      "consumption_kwh_per_100km": 20.0,
+      "distance_km": 0.11388081833332156,
+      "elapsed_seconds": 7.337023900006898,
+      "battery_percent": 79.98372892438519,
+      "range_km": 599.8779669328889,
+      "gear": "D"
+    },
+    {
+      "speed_kmh": 30.0,
+      "capacity_kwh": 150.0,
+      "energy_kwh": 119.97315603141114,
+      "consumption_kwh_per_100km": 20.0,
+      "distance_km": 0.12463385583323543,
+      "elapsed_seconds": 8.627388399996562,
+      "battery_percent": 79.98210402094075,
+      "range_km": 599.8657801570557,
+      "gear": "D"
+    },
+    {
+      "speed_kmh": 0.0,
+      "capacity_kwh": 150.0,
+      "energy_kwh": 119.97223991805559,
+      "consumption_kwh_per_100km": 20.0,
+      "distance_km": 0.12777426583318932,
+      "elapsed_seconds": 9.92352949999622,
+      "battery_percent": 79.98149327870372,
+      "range_km": 599.8611995902779,
+      "gear": "P"
+    },
+    {
+      "speed_kmh": 0.0,
+      "capacity_kwh": 150.0,
+      "energy_kwh": 119.9719535910556,
+      "consumption_kwh_per_100km": 20.0,
+      "distance_km": 0.12777426583318932,
+      "elapsed_seconds": 11.212001000007149,
+      "battery_percent": 79.98130239403707,
+      "range_km": 599.8597679552779,
+      "gear": "P"
+    },
+    {
+      "speed_kmh": 0.0,
+      "capacity_kwh": 150.0,
+      "energy_kwh": 119.9716631293667,
+      "consumption_kwh_per_100km": 20.0,
+      "distance_km": 0.12777426583318932,
+      "elapsed_seconds": 12.519078600016655,
+      "battery_percent": 79.98110875291114,
+      "range_km": 599.8583156468335,
+      "gear": "P"
+    }
+  ]
+}

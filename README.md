@@ -78,6 +78,25 @@ map data. Camera scenes are cropped photographic simulations with a schematic
 surround vehicle, not physical camera feeds. AVG/EST power and arrival battery are estimates,
 not measured traction power. Arrival estimates use the simulated 88.5 kWh pack.
 
+## Coupled Live-VHAL Simulation
+
+The external simulator now provides manual speed controls, an automatic profile,
+and coupled charge/range updates through the actual integrated VHAL:
+
+```powershell
+.\.venv\Scripts\python.exe simulate_vhal.py --serial emulator-5580 --root
+```
+
+Keep the Android app in LIVE VHAL mode. The simulator preserves the target's
+static pack capacity and derives charge and range from one energy state.
+On the tested target, 80% of 150 kWh gives 120 kWh and 600 km at the configured
+20 kWh/100 km. See [the simulator guide and runtime proof](docs/VHAL_SIMULATOR.md)
+for safety restrictions, explicit display-inspection mode, assumptions and
+repeatable commands. This is a separate host tool, not the app-only DEMO.
+
+The latest UI/app update is published in source and tested as a signed APK update;
+the archived system image above remains the earlier base acceptance revision.
+
 ## Source Layout
 
 ```text
