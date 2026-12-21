@@ -5,11 +5,12 @@ See [ASSIGNMENT_GAP_ANALYSIS.md](../ASSIGNMENT_GAP_ANALYSIS.md) for the PDF requ
 See [AAOS_SOURCE_BUILD.md](AAOS_SOURCE_BUILD.md) for the source-checkout, image-build and evidence workflow. Run `scripts/verify_aaos_target.ps1` against a booted source-built target to collect runtime evidence.
 
 This is the persistent resume point for integrating the project into the user's
-AAOS source tree. The user reports that a stock Android 16 `sdk_car_x86_64`
-image was built on a Google Cloud VM and the generated image package was booted
-locally. TruX modules were tested through a writable emulator overlay only; a
-reproducible TruX product image has not been built. Do not mark Tasks 1-3
-complete from these runtime overlay checks.
+AAOS source tree. The Google Cloud checkout at `~/aosp16` now builds the TruX
+product successfully with `sdk_car_x86_64-aosp_current-userdebug`. Launcher,
+BootAgent, monitor, native CarSystemUI seat layout and the C++ VHAL provider
+are included. The integrated image ZIP was generated, but its clean-image
+runtime acceptance checks remain pending. Do not mark Tasks 1-3 complete from
+the earlier writable-overlay checks alone.
 
 ## What to Provide
 
@@ -23,11 +24,116 @@ complete from these runtime overlay checks.
 The user reports the source checkout is `~/aosp16` on a Google Cloud VM, using
 the `android16-release` manifest and
 `sdk_car_x86_64-aosp_current-userdebug`. The exact pinned repo manifest and
-target product source tree are not available in this local workspace; the
-Google Cloud checkout must be made accessible before source-level integration.
+target product source tree are not available in this local workspace. Source
+integration and builds were performed through the authorized Cloud SSH session.
 
 Built images alone support runtime inspection but do not allow a reproducible
-source-level Launcher/SystemUI/VHAL change. Confirm source access first.
+source-level Launcher/SystemUI/VHAL change; use the Cloud source checkout.
+
+## Integrated Product Build Evidence
+
+The following commands completed with exit code 0 in `~/aosp16`:
+
+```bash
+source build/envsetup.sh
+lunch sdk_car_x86_64-aosp_current-userdebug
+m CarSystemUI -j8
+m -j8
+m emu_img_zip -j8
+```
+
+- Native seat controls are compiled into CarSystemUI. The product excludes only
+	`device/generic/car/trux/overlay` from automatic RRO conversion, so the layout
+	can resolve the target's existing styles and attributes.
+- `TruXLauncher`, `TruXBootAgent` and `TruXVehicleMonitor` are product packages.
+	Strict artifact ownership remains enabled with only their output paths allowed.
+- The existing AIDL emulator service instantiates `EmulatedVehicleHardware`,
+	which inherits `FakeVehicleHardware`. QEMU `VehicleEmulator::doSetProperty`
+	calls `mHal->setValue`; the patched base implementation validates speed
+	through the project provider and retains the existing property store/events.
+- Android 16 places `android.car` on the boot classpath. The monitor keeps its
+	compile dependency but does not declare a redundant app `uses-library`.
+- The monitor now starts with live readings; Auto Drive is explicitly selected.
+	A subsequent full product build also passed with this change.
+- The earlier logs under `/tmp` were lost when the VM restarted. Current
+	image generation completed successfully again; its durable log is
+	`~/trux-evidence/image-zip-build.log`.
+- The current ZIP includes live-by-default startup and the ADB provider bridge,
+	and has SHA-256
+	`1e230fcdf3246093cc53d5b26c62671ae7554c534ceba699a79c032cd55af010`.
+	Its authenticated transfer to Windows has not yet been verified.
+- The pinned source manifest is saved at `~/trux-evidence/pinned-manifest.xml`.
+	It records upstream revisions, not the uncommitted product/provider changes;
+	preserve the integration patches and copied project modules alongside it.
+- The speed `dumpsys --set` path originally bypassed the provider. The follow-up
+	`aosp16-vhal-adb-speed.patch` now routes only speed writes through `setValue`.
+	The focused emulator service, full product and image ZIP builds passed.
+	Logs are `~/trux-evidence/vhal-adb-bridge-build.log`,
+	`~/trux-evidence/adb-provider-product-build.log` and
+	`~/trux-evidence/adb-provider-image-zip.log`.
+- The VM lacks `/dev/kvm`. The raw `ramdisk.img` caused a first-stage fstab
+	reboot loop; the source-product emulator must use `ramdisk-qemu.img` instead.
+	The corrected launch reached ADB, and `adb root` returned UID 0.
+	Its log is `~/trux-evidence/qemu-ramdisk-emulator.log`. The SDK ZIP packages
+	the merged QEMU ramdisk under the name `ramdisk.img`.
+- Browser SSH file transfer failed authentication; normal shell access works.
+	GitHub push also failed because the active local identity is `turhanu_roche`,
+	not the repository owner. Do not change credentials or claim these follow-up
+	files are published. The patch was applied directly through the authorized shell.
+
+Follow-up patches must not replay the initial integration:
+
+```bash
+tr -d '\015' < ~/trux_case_study/docs/aosp16-systemui-source-overlay.patch | git apply --check
+tr -d '\015' < ~/trux_case_study/docs/aosp16-systemui-source-overlay.patch | git apply
+```
+
+The patch uses exact context; run its check before applying. Do not reapply it
+when the exclusion is already in the product. Exporting the pinned manifest, clean boot,
+persistent HOME and live provider-to-app signal evidence are still required.
+
+## Native VHAL Runtime Evidence
+
+Verified on the isolated `emulator-5580`, running the integrated source-product
+system/vendor images with `ramdisk-qemu.img` and independent userdata:
+
+- `adb root` succeeded; `id` returned `uid=0(root)`.
+- `android.hardware.automotive.vehicle.IVehicle/default` is registered.
+- `dumpsys ... --set 0x11600207 -a 0 -f 13.888889` was accepted; readback
+	returned AVAILABLE and `floatValues: [13.888889]` (approximately 50 km/h).
+- `dumpsys ... --set 0x11400400 -a 0 -i 8` was accepted; readback returned
+	AVAILABLE and `int32Values: [8]` (Drive).
+- Speed `-1` was rejected with `invalid TruX vehicle speed: INVALID_ARG`.
+	Readback retained the prior valid speed and timestamp. This proves that the
+	ADB speed test enters our provider, rather than bypassing it via the store.
+- Full output is retained at `~/trux-evidence/vhal-speed-gear-runtime.txt`.
+- The built CarSystemUI APK's compiled bottom-bar XML contains native
+	`SeatTemperatureLevelButton` widgets, including Rear seat heating for area 64.
+	PackageManager was observed scanning this APK from `/system_ext/priv-app`.
+
+These are native service and compiled-resource checks. Android framework first
+boot, the app's displayed readings, live CarService callbacks, seat taps and HOME
+persistence are not established by these checks and remain separate gates.
+
+### Framework Runtime Blocker
+
+The software-emulated Cloud run reached the package service. Package paths
+confirmed the monitor at `/system/app/TruXVehicleMonitor/TruXVehicleMonitor.apk`
+and native SystemUI at `/system_ext/priv-app/CarSystemUI/CarSystemUI.apk`.
+However, `sys.boot_completed` remained unset and launching the monitor with
+`am start -W` returned `Can't find service: activity` (exit 20). SystemServer
+restarted during first boot; crash logs also contain repeated `evsmanagerd`
+failures connecting to hardware service `hw/0`. Those observations do not
+establish that EVS is the cause of the framework failure or implicate the seat
+layout. SurfaceFlinger was present, but SystemUI was not yet running.
+
+Logs are retained at `~/trux-evidence/framework-crash.log` and
+`~/trux-evidence/framework-acceptance-state.txt`. The isolated test emulator
+was stopped after collecting evidence; the VM and source checkout were not
+stopped. Its host emulator reported a segmentation fault during shutdown.
+Runtime acceptance must resume on a fully booted integrated image, preferably
+on the local accelerated emulator once authenticated artifact transfer is fixed.
+Do not treat the successful native VHAL test as proof that the app UI ran.
 
 ## Delivered SDK Image Evidence
 
@@ -64,32 +170,30 @@ The build log reports that Soong was unblocked by deleting the `opensourcereques
 license dependency from `external/conscrypt/apex/Android.bp`. Investigate and
 restore/correct the license metadata before distributing or certifying the image.
 
-## Why These Platform Tasks Remain Unfinished
+## Remaining Platform Acceptance
 
-- **Boot-time system app:** the receiver, policy, foreground service and Android manifest source exist. They are not complete because the package is not platform-signed, not in the target product image, and not granted as a privileged/special-use service in a source-built System partition.
-- **Own VHAL provider:** the C++ provider and property validator are reference code. They are not complete because there is no target AIDL/HIDL Vehicle service adapter, Soong/Make registration, VINTF declaration or SELinux policy. Stock emulator VHAL therefore remains the only runtime data source.
-- **Monitor app and native SystemUI adaptation:** the monitor app is a standalone deployed implementation and the native SystemUI overlay generator exists. It remains unfinished as a platform task because the supplied archive is a prebuilt image, not a source checkout with `frameworks/base/packages/SystemUI`, product makefiles and target resources.
-
-## Why These Platform Tasks Remain Unfinished
-
-- **Boot-time system app:** the receiver, policy, foreground service and manifest source exist, but the package is not platform-signed or placed in a source-built System partition.
-- **Own VHAL provider:** C++ provider, finite-range validation, subscriber callbacks and a target-neutral adapter now exist. It is not bound to a target AIDL/HIDL Vehicle service, and it lacks the target-specific Soong/Make registration, VINTF declaration and SELinux registration. The stock emulator remains the runtime VHAL source.
-- **Monitor app and native SystemUI adaptation:** the monitor UI is deployed and stock VHAL is consumed, but native CarSystemUI and the target image require a source checkout and trusted platform integration.
+- **Boot-time system app:** product inclusion and platform signing compile, but
+	clean-image locked boot, notification and restart behavior remain unverified.
+- **Own VHAL provider:** the provider is built into the existing AIDL emulator
+	service, reusing its VINTF and SELinux configuration. Live speed/error events
+	through CarService and the monitor still need runtime validation.
+- **Launcher and SystemUI:** source builds pass; persistent HOME, seat controls
+	outside the monitor and preservation of core SystemUI workflows need a clean boot.
 
 ## Pending Acceptance Checklist
 
 - [ ] Task 1: Include TruXLauncher in the product and make HOME resolve to it.
 - [x] Task 1: Verify TruXLauncher resolves as HOME at runtime on a writable test overlay.
 - [ ] Task 1: Make TruXLauncher the product default HOME and confirm it survives reboot.
-- [ ] Task 1: Adapt native seat resources to the supplied SystemUI layout.
+- [x] Task 1: Adapt native seat resources to the supplied SystemUI layout and build CarSystemUI.
 - [ ] Task 1: Verify HVAC controls are in the platform bar after leaving the monitor.
 - [ ] Task 1: Preserve keyguard, notifications, assistant, navigation and system dialogs.
 - [ ] Task 1: Build and boot a reproducible custom AAOS image.
-- [ ] Task 2: Include and platform-sign TruXBootAgent with the target's required grants.
+- [x] Task 2: Include and platform-sign TruXBootAgent in the product build.
 - [ ] Task 2: Verify locked boot, unlock, reboot, service notification and restart behavior.
 - [x] Task 2: Confirm BootAgent starts from locked-boot broadcast on the writable emulator overlay.
 - [ ] Task 2: Re-run lifecycle verification from a clean product image with target signing/policy.
-- [ ] Task 3: Add native provider build rules and bind it into the existing Vehicle service.
+- [x] Task 3: Add native provider build rules and bind it into the existing Vehicle service.
 - [ ] Task 3: Add target VINTF registration, vendor transport and SELinux policy as needed.
 - [ ] Task 3: Test speed change/error callbacks through our backend and CarService.
 - [ ] Task 4: Prove the monitor reads our Task 3 backend, not only the stock emulator backend.

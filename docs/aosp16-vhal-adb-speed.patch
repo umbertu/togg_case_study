@@ -1,0 +1,13 @@
+--- a/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/hardware/src/FakeVehicleHardware.cpp
++++ b/hardware/interfaces/automotive/vehicle/aidl/impl/current/fake_impl/hardware/src/FakeVehicleHardware.cpp
+@@ -2503,7 +2503,9 @@
+     bool isSpecialValue = false;
+     auto setResult = maybeSetSpecialValue(prop, &isSpecialValue);
+ 
+-    if (!isSpecialValue) {
++    if (prop.prop == static_cast<int32_t>(toggtux::vhal::kVehicleSpeedProperty)) {
++        setResult = setValue(prop);
++    } else if (!isSpecialValue) {
+         auto updatedValue = mValuePool->obtain(prop);
+         updatedValue->timestamp = elapsedRealtimeNano();
+         setResult = mServerSidePropStore->writeValue(std::move(updatedValue));

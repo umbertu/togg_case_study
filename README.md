@@ -42,10 +42,10 @@ data flow, boot/SystemUI ownership, estimation assumptions and acceptance gates.
 
 | Requirement | Available Now | Still Required |
 | --- | --- | --- |
-| 1. Custom AAOS, Launcher and SystemUI | User-built Android 16 `sdk_car_x86_64` image boots locally; TruXLauncher was staged in a writable emulator overlay and selected as HOME at runtime | Add launcher to the product and make HOME persistent across reboot; integrate and validate native CarSystemUI overlay; build a reproducible TruX image |
-| 2. Boot-time system app | BootAgent was staged in a writable emulator overlay; `LOCKED_BOOT_COMPLETED` started its foreground service on the test image | Add it to the actual product image with target signing/privilege policy; validate clean-image boot, notification and restart behavior |
-| 3. Own VHAL integration | C++ provider/adapter reference and Python simulator exist; Android 16 CarService is available in the image | Bind/register the project provider with the target Vehicle service, add VINTF/build/SELinux integration, and validate callbacks and real signal data |
-| 4. VHAL-consuming app | Monitor APK installs and runs on the user-built image; the displayed dashboard was in Auto Drive simulation | Demonstrate a live value from the project provider, not simulation or stock VHAL; test errors, disconnect and recovery |
+| 1. Custom AAOS, Launcher and SystemUI | Full Android 16 TruX product and native CarSystemUI seat overlay build successfully; integrated image ZIP generated | Boot the integrated image; verify persistent HOME, native controls and core SystemUI workflows |
+| 2. Boot-time system app | Platform-signed BootAgent included in successful product build; earlier writable-overlay locked-boot test passed | Validate clean-image boot, notification and restart behavior |
+| 3. Own VHAL integration | Provider built into AIDL emulator service; live ADB speed/gear accepted, invalid speed rejected with custom error and previous value preserved | Validate end-to-end app callbacks through CarService |
+| 4. VHAL-consuming app | Monitor builds with Android 16 boot-classpath APIs and now defaults to live readings | Demonstrate a live value from the project provider; test errors, disconnect and recovery |
 | 5. Repository documentation | Project and README are published on GitHub; supplied visual asset rights were confirmed by the user | Record exact manifest/build/runtime evidence and email the repository link and submission summary |
 
 The user reports building `sdk_car_x86_64-aosp_current-userdebug` from the
@@ -53,9 +53,21 @@ The user reports building `sdk_car_x86_64-aosp_current-userdebug` from the
 `BP2A.250605.031.A2` and fingerprint
 `Android/sdk_car_x86_64/emulator_car64_x86_64:16/BP2A.250605.031.A2/eng.umutbe:userdebug/test-keys`.
 It was booted on Windows from `sdk_image/sdk-repo-linux-system-images.zip`.
-The Launcher and BootAgent checks used a writable emulator overlay; they are
-not proof that either module is present in a reproducible source-built product.
+Those earlier runtime checks used a writable emulator overlay. The new TruX
+source product builds successfully, but its clean-image runtime checks are pending.
 The exact pinned repo manifest was not captured.
+
+The pinned manifest has since been saved on the VM at
+`~/trux-evidence/pinned-manifest.xml`; exporting it is still pending. For the
+Android 16 integrated emulator, send live test signals with:
+
+```powershell
+.\scripts\set_aaos_signals.ps1 -Serial emulator-5554 -Root -SpeedKmh 50 -Gear D
+```
+
+Use the serial shown by `adb devices`. This is an emulator-only test tool, not
+an alternative to installing the custom image. See the integration guide for
+the required ADB provider bridge patch and invalid-speed acceptance test.
 
 The reported Soong workaround removed the `opensourcerequest` license
 dependency from `external/conscrypt/apex/Android.bp`. Reconcile that license

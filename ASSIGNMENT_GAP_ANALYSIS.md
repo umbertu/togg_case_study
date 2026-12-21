@@ -6,19 +6,21 @@ This document evaluates [20240801_Togg_TruX_Technical_TestAssignment_AOSP_Androi
 
 | PDF requirement | Repository evidence | Status | Remaining acceptance gate |
 | --- | --- | --- | --- |
-| 1. Customized AOSP/AAOS with launcher and SystemUI | Launcher module, manifest, activity, SystemUI overlay generator; GCP-built Android 16 image boots locally; Launcher HOME works until reboot in a writable overlay | Partial | Add Launcher to the product/default HOME configuration; persist and verify after reboot; integrate native CarSystemUI resources; build a reproducible TruX image |
-| 2. System app active at boot | Boot receiver/service APK staged in a writable system overlay; reboot logs and `dumpsys` confirm foreground start from `LOCKED_BOOT_COMPLETED` for users 0 and 10 | Partial | Integrate the app into the product with the target signing/privilege policy and verify boot behavior in a clean source-built image |
-| 3. VHAL integration | Property map, C++ provider/adapter, Python simulator; CarService is present in the Android 16 image | Partial | Bind/register the project provider with the target AIDL Vehicle service, add build/VINTF/SELinux configuration, and test actual provider callbacks |
-| 4. Android app consuming VHAL | Monitor APK installs and runs on the GCP-built image; Auto Drive simulation was active during visual validation | Partial | Demonstrate live reads from the Task 3 provider and test unavailable/error/disconnect/reconnect behavior |
+| 1. Customized AOSP/AAOS with launcher and SystemUI | TruXLauncher and native CarSystemUI seat layout included in a successful Cloud product/image build | Source implemented; runtime pending | Boot integrated image, verify persistent HOME, native seat controls and core SystemUI workflows |
+| 2. System app active at boot | Platform-signed BootAgent included in product; earlier writable-overlay locked-boot foreground test passed | Source implemented; runtime pending | Verify locked boot, notification and restart in a clean source-built image |
+| 3. VHAL integration | Provider compiled into AIDL emulator service; live ADB speed and gear accepted; negative speed rejected with project-specific error and previous value retained | Native runtime verified; app callbacks pending | Confirm speed reaches CarService/app and subscriptions behave correctly |
+| 4. Android app consuming VHAL | Monitor builds against Android 16 boot-classpath API and defaults to live data; explicit-serial ADB speed/gear tool added | Source implemented; runtime pending | Demonstrate live provider reads and test unavailable/error/disconnect/reconnect behavior |
 | 5. Repository documentation | README, integration guide, handoff, presentation and tests are published; user confirmed visual asset redistribution rights | Implemented locally | Record exact pinned manifest/build evidence and email the repository link and submission summary |
 
 The user reports the GCP checkout at `~/aosp16`, initialized from
 `android16-release`, with lunch target `sdk_car_x86_64-aosp_current-userdebug`.
 The generated SDK image ZIP is present locally and boots with fingerprint
 `Android/sdk_car_x86_64/emulator_car64_x86_64:16/BP2A.250605.031.A2/eng.umutbe:userdebug/test-keys`.
-This is a stock target image with runtime overlay tests; the repository modules
-have not been integrated into the product build. The pinned `repo manifest -r`
-output is still missing.
+The earlier locally booted archive is a stock target image with runtime overlay
+tests. The Cloud source tree now builds an integrated TruX product, native
+CarSystemUI and the AIDL VHAL provider successfully, and generated an integrated
+ZIP. Clean-image runtime validation and the pinned `repo manifest -r` output are
+still pending; see `docs/AAOS_HANDOFF.md` for build logs and acceptance boundaries.
 
 The reported build workaround removed the `opensourcerequest` entry from
 `external/conscrypt/apex/Android.bp`. Resolve the missing license module or
@@ -37,16 +39,16 @@ restore the correct license metadata before distributing the image.
 
 ### Custom AAOS image and UI
 
-- [ ] Obtain or provide the target AOSP/AAOS source checkout and lunch target.
-- [ ] Add launcher and boot modules to the product package list.
-- [ ] Platform-sign and place the launcher/boot app according to target policy.
-- [ ] Integrate native CarSystemUI overlays in `frameworks/base/packages/SystemUI`, preserving keyguard, notifications, assistant, navigation and dock behavior.
+- [x] Obtain or provide the target AOSP/AAOS source checkout and lunch target.
+- [x] Add launcher and boot modules to the product package list.
+- [x] Platform-sign and place the launcher/boot app in the product build.
+- [x] Compile native CarSystemUI seat resources into the target; runtime preservation checks remain below.
 - [ ] Build and boot a reproducible custom image.
 - [ ] Verify launch, reboot, day-one recovery and fallback behavior.
 - [x] Boot the user-provided `sdk_car_x86_64` image locally and confirm its build fingerprint.
 - [x] Verify TruXLauncher can resolve as HOME at runtime on a writable test overlay.
 - [ ] Configure TruXLauncher as product default HOME; runtime selection reverted to FallbackHome after reboot.
-- [ ] Integrate and verify the native CarSystemUI overlay; it is not included in the test overlay.
+- [ ] Verify native CarSystemUI controls and core workflows in the clean integrated image.
 
 ### Boot agent
 
@@ -58,10 +60,10 @@ restore the correct license metadata before distributing the image.
 
 ### VHAL
 
-- [ ] Choose the target Vehicle service transport: AIDL or HIDL.
-- [ ] Register the property in the target property map and Vehicle service.
-- [ ] Add vendor transport, VINTF, Soong/Make and SELinux declarations.
-- [ ] Map a real or emulator vehicle source to property `0x11600207` in m/s.
+- [x] Choose the target Vehicle service transport: AIDL.
+- [x] Reuse standard speed property registration in the target Vehicle service.
+- [x] Compile into the existing emulator service, reusing its transport, VINTF and SELinux declarations.
+- [x] Route QEMU and ADB test speed writes to the project provider in m/s.
 - [ ] Exercise available, unavailable, error, disconnect and reconnect callbacks.
 - [ ] Prove the monitor reads the custom provider rather than stock emulator VHAL.
 
