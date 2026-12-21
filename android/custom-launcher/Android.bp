@@ -5,5 +5,5 @@ android_app {
     privileged: true,
     certificate: "platform",
     manifest: "AndroidManifest.xml",
-    overrides: ["Launcher3"],
+    overrides: ["Launcher3", "CarLauncher"],
 }

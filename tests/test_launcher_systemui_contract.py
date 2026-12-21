@@ -19,11 +19,11 @@ def test_launcher_declares_home_default_and_car_dock():
     assert 'android.intent.category.CAR_DOCK' in manifest
 
 
-def test_launcher_build_replaces_launcher3():
+def test_launcher_build_replaces_stock_launchers():
     build = (LAUNCHER / "Android.bp").read_text()
 
     assert 'name: "TruXLauncher"' in build
-    assert 'overrides: ["Launcher3"]' in build
+    assert 'overrides: ["Launcher3", "CarLauncher"]' in build
 
 
 def test_launcher_has_vehicle_monitor_entry():
