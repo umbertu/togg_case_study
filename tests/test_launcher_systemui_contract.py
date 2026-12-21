@@ -35,6 +35,10 @@ def test_launcher_has_vehicle_monitor_entry():
     assert 'LauncherPolicy.VEHICLE_MONITOR_PACKAGE' in activity
     assert 'Vehicle Monitor' in activity
     assert 'fitsSystemWindows = true' in activity
+    assert 'showAppChooser()' in activity
+    assert 'queryIntentActivities' in activity
+    assert 'ACTION_ALL_APPS' not in activity
+    assert 'android.intent.category.LAUNCHER' in (LAUNCHER / "AndroidManifest.xml").read_text()
 
 
 def test_systemui_is_an_aosp_module_and_has_source():
